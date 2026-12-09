@@ -139,7 +139,7 @@ vm.runInContext(mainScript, sandbox);
 const res = vm.runInContext(`(() => {
   S.session = { user: { id: "${A}" } };
   S.me = { user_id: "${A}", name: "Ana", class: "guerreiro", level: 12, xp: 45, coins: 1250, hints: 2, retries: 1, outfit: {} };
-  S.cfg = { visual: { aventura_iso: true, aventura_viva: true } };
+  S.cfg = { visual: { aventura_iso: true, aventura_iso_padrao: true, aventura_viva: true } };   // desde o 130 o 3D não é mais o padrão: este teste liga o 3D para testar o motor
   S.pk = { on: true, mons: [{ id: "m1", species_id: 25, level: 18, team_slot: 1, hp_pct: 80 }], bag: { potion: 3, fire_stone: 1 }, items: { potion: { id: "potion", name: "Potion", kind: "cura", sort: 1, descr: "Recupera 20 PV" } }, rules: { capture: { balls: { poke: { name: "Poké Bola", price: 0 } } }, storage: { max_monsters: 60 } }, dex: { 25: true } };
   const vila = window.RPG_ARTE.vila, bosque = window.RPG_ARTE.bosque;
   AV.dc = { vila: { ...vila, im: new Image() }, bosque: { ...bosque, im: new Image() } };

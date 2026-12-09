@@ -6,7 +6,7 @@
 <title>Pokegames</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Cinzel:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&family=Cinzel:wght@700;800&family=Pixelify+Sans:wght@500;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <!-- =========================================================
      CONFIGURAÇÃO: cole aqui os dados do seu projeto Supabase
@@ -2411,6 +2411,135 @@ body.pb-on{overflow:hidden}
 .rmap-caminho{padding:8px 10px;border-radius:10px;background:rgba(76,195,138,.12);border:1px solid rgba(76,195,138,.4);font:700 12.5px/1.4 var(--sans);color:#C8F7DC}
 @media (max-width:860px){.rmap-grid{grid-template-columns:1fr}.rmap-side{max-height:none}}
 @media (max-width:760px){#aventura #rpg-tit,#aventura #rpg-noite{display:none!important}.rpg-hud-r{margin-left:0;width:100%}.rpg-loc-bar{justify-content:center}.rpg-rbs{justify-content:flex-end}.rpg-ib{width:42px;height:40px;font-size:17px}.rpg-ib em{display:none}.rpg-loc-bar{font-size:11.5px;padding:5px 9px;gap:6px}#rpg-guia-bar{top:62px;max-width:calc(100vw - 16px);overflow:hidden;text-overflow:ellipsis}#rpg-inv{top:58px;left:8px;right:8px;width:auto;max-height:calc(100vh - 72px);overflow:auto;z-index:14}.rinv-top{grid-template-columns:1fr}}
+/* =====================================================================
+   AVENTURA NO ESTILO RPG CLÁSSICO (arquivo 130, pedido do dono em 09/12/2026)
+   Vista de cima, cores quentes, painéis escuros com moldura dourada,
+   retrato do herói, barras de vida/experiência e barra de atalhos numerada.
+   Desenho nosso, inspirado numa imagem que o dono mandou (nada copiado).
+   ===================================================================== */
+#aventura.estilo{--rx-a:#2C2831;--rx-b:#1B191F;--rx-k:#0C0A0E;--rx-o:#5C4A31;--rx-g:#9C7C4B;--rx-ouro:#F2C65A;--rx-tan:#E8D3A6;--rx-txt:#EFE7D6;--rx-mut:#A99E88;--rx-px:'Pixelify Sans',var(--sans)}
+.rx-vinheta{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 58%,rgba(28,14,2,.42) 100%);display:none}
+#aventura.estilo .rx-vinheta{display:block}
+#aventura.estilo .rpg-rbs,#aventura.estilo #rpg-hero-bar,#aventura.estilo .rpg-loc-bar,#aventura.estilo #rpg-tit{display:none!important}
+#rpg-perfil,#rpg-barra,#rpg-missao{display:none}
+.rx-pnl{background:linear-gradient(180deg,var(--rx-a),var(--rx-b));border:2px solid var(--rx-k);border-radius:7px;box-shadow:inset 0 0 0 2px var(--rx-o),inset 0 0 0 3px var(--rx-g),0 4px 0 rgba(0,0,0,.45),0 10px 24px rgba(0,0,0,.35)}
+/* retrato e recursos (canto de cima, à esquerda) */
+#aventura.estilo #rpg-perfil{display:flex;gap:8px;align-items:flex-start;position:absolute;left:12px;top:12px;z-index:6}
+.rx-port{cursor:pointer;position:relative;box-sizing:border-box;width:66px;height:66px;padding:0;display:grid;place-items:center;overflow:visible;font:inherit;color:inherit}
+.rx-port svg{width:60px;height:60px}
+.rx-lv{position:absolute;left:-2px;bottom:-2px;min-width:22px;height:20px;padding:0 4px;display:grid;place-items:center;background:#2A2230;border:2px solid var(--rx-k);box-shadow:inset 0 0 0 1px var(--rx-g);border-radius:5px;font:700 13px/1 var(--rx-px);color:#fff}
+.rx-dot{position:absolute;right:3px;top:3px;width:10px;height:10px;border-radius:50%;background:#E0392E;border:2px solid var(--rx-k)}
+.rx-col{display:flex;flex-direction:column;gap:5px;padding-top:2px}
+.rx-pill{display:flex;align-items:center;gap:6px;height:24px;padding:0 10px 0 6px;font:700 15px/1 var(--rx-px);color:#fff;text-shadow:1px 1px 0 #000;cursor:pointer}
+.rx-pill .coin-ic{width:16px;height:16px}
+.rx-ener{display:flex;align-items:center;gap:5px;height:22px;padding:0 4px 0 6px;font-size:13px}
+.rx-ebar{position:relative;width:118px;height:14px;border-radius:3px;background:#120F14;border:1px solid #000;overflow:hidden}
+.rx-ebar i{display:block;height:100%;background:linear-gradient(180deg,#9BE15A,#4E9E2A)}
+.rx-ebar em{position:absolute;inset:0;font:700 11px/14px var(--rx-px);font-style:normal;text-align:center;color:#fff;text-shadow:1px 1px 0 #000}
+.rx-loc{padding:3px 9px;font:700 12.5px var(--sans);color:var(--rx-tan);max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rx-loc span{color:#A6E08A}
+/* minimapa e missão do dia (canto de cima, à direita) */
+@media (min-width:761px){
+  #aventura.estilo .rpg-mini{left:auto;right:12px;top:12px;background:linear-gradient(180deg,var(--rx-a),var(--rx-b));border:2px solid var(--rx-k);border-radius:7px;box-shadow:inset 0 0 0 2px var(--rx-o),inset 0 0 0 3px var(--rx-g),0 4px 0 rgba(0,0,0,.45)}
+  #aventura.estilo .rpg-mini-top{font-family:var(--rx-px);color:var(--rx-ouro)}
+  #aventura.estilo .rpg-mini-wrap{border-color:#000}
+  #aventura.estilo .rpg-cp,#aventura.estilo .rpg-mini-zoom{background:#1B191F;border-color:var(--rx-g);color:var(--rx-ouro)}
+  #aventura.estilo .pz-hud{left:auto;right:216px;top:12px}
+  #aventura.estilo #rpg-missao{display:flex;position:absolute;right:12px;top:232px;width:190px;z-index:5}
+}
+#rpg-missao{box-sizing:border-box;cursor:pointer;align-items:center;gap:8px;padding:8px 10px;text-align:left;font:inherit;color:inherit}
+#rpg-missao[hidden]{display:none!important}
+#rpg-missao .rx-ex{flex:none;width:26px;height:26px;display:grid;place-items:center;border-radius:5px;background:#F2C65A;color:#2A1606;font:900 15px var(--sans);border:2px solid var(--rx-k)}
+#rpg-missao.ok .rx-ex{background:#7BD36A}
+#rpg-missao b{display:block;font:700 13px var(--rx-px);color:var(--rx-ouro)}#rpg-missao small{display:block;font:600 11.5px/1.25 var(--sans);color:var(--rx-txt)}
+/* barra de ação (embaixo, no meio) */
+#aventura.estilo #rpg-barra{display:flex;align-items:flex-end;gap:6px;position:absolute;bottom:12px;left:max(calc(50% - 318px),var(--rx-chatw,0px));z-index:6;pointer-events:none}
+#rpg-barra>*{pointer-events:auto}
+.rx-side{display:grid;grid-template-columns:repeat(2,34px);gap:4px;padding:5px}
+.rx-mini{all:unset;box-sizing:border-box;cursor:pointer;position:relative;width:34px;height:34px;border-radius:5px;display:grid;place-items:center;background:linear-gradient(180deg,#3A3340,#221E27);border:1px solid #000;box-shadow:inset 0 0 0 1px #6B5638;font-size:16px;color:#fff}
+.rx-mini img{width:32px;height:32px;image-rendering:pixelated}
+.rx-mini i{position:absolute;left:2px;right:2px;bottom:2px;height:3px;border-radius:2px;background:#000}.rx-mini i b{display:block;height:100%;border-radius:2px;background:#5BC84A}.rx-mini i b.mid{background:#E5B92E}.rx-mini i b.low{background:#E0392E}
+.rx-mini em{position:absolute;right:1px;bottom:0;font:700 10px var(--rx-px);font-style:normal;color:#fff;text-shadow:1px 1px 0 #000}
+.rx-mini:hover{box-shadow:inset 0 0 0 1px var(--rx-ouro)}
+.rx-mid{display:flex;flex-direction:column;gap:4px}
+.rx-bars{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:0 6px}
+.rx-bar{position:relative;height:17px;border-radius:4px;background:#130F15;border:2px solid var(--rx-k);box-shadow:0 0 0 1px var(--rx-g);overflow:hidden}
+.rx-bar i{display:block;height:100%}
+.rx-bar.hp i{background:linear-gradient(180deg,#F0624F,#B4231C 70%,#8E1712)}
+.rx-bar.mp i{background:linear-gradient(180deg,#5D9BF5,#2453B8 70%,#173B8C)}
+.rx-bar em{position:absolute;inset:0;font:700 12px/13px var(--rx-px);font-style:normal;text-align:center;color:#fff;text-shadow:1px 1px 0 #000,-1px 0 0 #000}
+.rx-hot{display:flex;gap:4px;padding:6px}
+.rx-slot{all:unset;box-sizing:border-box;cursor:pointer;position:relative;width:46px;height:46px;border-radius:5px;display:grid;place-items:center;background:linear-gradient(180deg,#34303A,#1D1A21);border:2px solid var(--rx-k);box-shadow:inset 0 0 0 1px #5C4A31;font-size:21px;color:#fff}
+.rx-slot:hover,.rx-slot.on{box-shadow:inset 0 0 0 2px var(--rx-ouro),0 0 10px rgba(242,198,90,.35)}
+.rx-slot:active{transform:translateY(1px)}
+.rx-slot[disabled]{cursor:default;opacity:.45;box-shadow:inset 0 0 0 1px #3A3140}
+.rx-slot kbd{position:absolute;left:3px;bottom:1px;font:700 11px/1 var(--rx-px);color:var(--rx-tan);text-shadow:1px 1px 0 #000;background:none;border:0;padding:0}
+.rx-slot small{position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);white-space:nowrap;padding:3px 8px;border-radius:4px;background:#14121A;border:1px solid var(--rx-g);font:700 11.5px var(--sans);color:var(--rx-tan);opacity:0;pointer-events:none;transition:opacity .12s}
+.rx-slot:hover small{opacity:1}
+.rx-slot .mb{position:absolute;top:-6px;right:-6px}
+.rx-slot.chefe{animation:news-pulse 1.6s infinite;box-shadow:inset 0 0 0 2px #E0392E}
+.rx-zoom{display:flex;flex-direction:column;gap:3px;padding:5px}
+.rx-zoom button{all:unset;cursor:pointer;width:24px;height:20px;display:grid;place-items:center;border-radius:4px;background:#2A2530;border:1px solid #000;box-shadow:inset 0 0 0 1px #6B5638;font:700 14px var(--rx-px);color:var(--rx-tan)}
+/* chat, avisos e plaquinhas no mesmo estilo */
+@media (min-width:761px){
+  #aventura.estilo{--rx-chatw:396px}
+  #aventura.estilo .rpg-chat:not([hidden]){width:372px;background:linear-gradient(180deg,rgba(44,40,49,.95),rgba(27,25,31,.96));border:2px solid var(--rx-k);border-radius:7px;box-shadow:inset 0 0 0 2px var(--rx-o),inset 0 0 0 3px var(--rx-g),0 4px 0 rgba(0,0,0,.45)}
+  #aventura.estilo .rpg-chat .hx-chat-body{height:118px}
+}
+#aventura.estilo .rpg-chat-tabs{background:rgba(0,0,0,.25)}
+#aventura.estilo .rpg-chat-tabs button[data-rpgctab]{padding:6px 9px;font-size:12px;white-space:nowrap}
+#aventura.estilo .rpg-chat-tabs button[data-rpgctab].on{background:rgba(242,198,90,.18);border-color:var(--rx-g);color:var(--rx-ouro)}
+#aventura.estilo .rpg-acao{border:2px solid var(--rx-k);border-radius:7px;background:linear-gradient(180deg,#F5CF66,#D99A2B);box-shadow:inset 0 0 0 2px #FFF0B8,0 4px 0 rgba(0,0,0,.45);font-family:var(--rx-px);font-weight:700}
+#aventura.estilo .rpg-fala{border:2px solid var(--rx-k);border-radius:7px;background:linear-gradient(180deg,var(--rx-a),var(--rx-b));box-shadow:inset 0 0 0 2px var(--rx-o),inset 0 0 0 3px var(--rx-g),0 6px 22px rgba(0,0,0,.5);color:var(--rx-txt)}
+#aventura.estilo .rpg-fala b{color:var(--rx-ouro);font-family:var(--rx-px)}
+#aventura.estilo #rpg-guia-bar{border-radius:7px;background:linear-gradient(180deg,var(--rx-a),var(--rx-b));border:2px solid var(--rx-k);box-shadow:inset 0 0 0 2px var(--rx-o)}
+@media (min-width:761px){#aventura.estilo .rpg-acao,#aventura.estilo .rpg-fala{bottom:calc(112px + env(safe-area-inset-bottom,0px))}#aventura.estilo .gr-hint{bottom:118px}}
+/* inventário e cartão do item (como as fichas de equipamento dos RPGs) */
+#aventura.estilo #rpg-inv{top:auto;bottom:116px;right:12px;background:linear-gradient(180deg,var(--rx-a),var(--rx-b));border:2px solid var(--rx-k);border-radius:8px;box-shadow:inset 0 0 0 2px var(--rx-o),inset 0 0 0 3px var(--rx-g),0 14px 40px rgba(0,0,0,.6)}
+#aventura.estilo #rpg-inv .hx-inv-h b{font-family:var(--rx-px);color:var(--rx-ouro);font-size:18px}
+#aventura.estilo #rpg-inv .hx-slot,#aventura.estilo .rinv-eq{background:linear-gradient(180deg,#34303A,#1D1A21);border:1px solid #000;box-shadow:inset 0 0 0 1px #5C4A31;border-radius:5px}
+#aventura.estilo #rpg-inv .hx-slot.on{box-shadow:inset 0 0 0 2px var(--rx-ouro)}
+#aventura.estilo .rinv-doll{background:rgba(0,0,0,.25);border-color:#3D3242}
+#aventura.estilo .rinv-heroi{background:radial-gradient(circle at 50% 40%,#4A3E33,#1A1519);border-color:var(--rx-o)}
+#aventura.estilo .hx-invtabs button[aria-selected="true"]{background:rgba(242,198,90,.2);color:var(--rx-ouro);border-color:var(--rx-g)}
+.rx-card{margin:4px 10px 8px;padding:9px 11px;border-radius:6px;background:linear-gradient(180deg,#1E1B22,#141217);border:2px solid #000;box-shadow:inset 0 0 0 1px #4A3D2C;color:var(--rx-txt,#EFE7D6)}
+.rx-card-h{display:flex;gap:9px;align-items:center}
+.rx-card-ic{flex:none;width:40px;height:40px;display:grid;place-items:center;font-size:22px;border-radius:5px;background:#2A2530;border:1px solid #000;box-shadow:inset 0 0 0 1px currentColor}
+.rx-card-h b{display:block;font:700 15px/1.15 'Pixelify Sans',var(--sans)}
+.rx-card-h small{display:block;font:700 10.5px var(--sans);letter-spacing:.6px;text-transform:uppercase;opacity:.85}
+.rx-card p{margin:7px 0 4px;font:600 12.5px/1.4 var(--sans);color:#D9CFBC}
+.rx-card .rx-bon{color:#8DE07A;font-weight:700}
+.rx-card-f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;padding-top:6px;border-top:1px solid #3A3140;font:700 11.5px var(--sans);color:#A99E88}
+.r-comum{color:#EFE7D6}.r-incomum{color:#8DE07A}.r-raro{color:#62A8F5}.r-epico{color:#C08AF5}.r-lendario{color:#F5A23A}
+.rx-card.r-comum{box-shadow:inset 0 0 0 1px #5C5246}.rx-card.r-incomum{box-shadow:inset 0 0 0 1px #3F7A33}.rx-card.r-raro{box-shadow:inset 0 0 0 1px #2F5E95}.rx-card.r-epico{box-shadow:inset 0 0 0 1px #6A3F9A}.rx-card.r-lendario{box-shadow:inset 0 0 0 1px #A0621C}
+.rx-card .rx-card-h b,.rx-card .rx-card-h small{color:inherit}.rx-card p,.rx-card-f{color:#D9CFBC}
+#rpg-tipcard{position:fixed;z-index:80;width:260px;pointer-events:none}
+#aventura.estilo .rx-card .btn{background:linear-gradient(180deg,#F2C65A,#C98C24);border:2px solid #0C0A0E;color:#2A1606;box-shadow:inset 0 0 0 1px #FFE9A8;min-height:28px;padding:0 12px}
+#aventura.estilo:has(#rpg-inv:not([hidden])) #rpg-missao{display:none!important}
+#rpg-tipcard[hidden]{display:none}
+#rpg-tipcard .rx-card{margin:0;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+/* janelas abertas dentro da Aventura no mesmo estilo */
+body.rpg-on.rpg-estilo #modal-root .modal{background:linear-gradient(180deg,#2C2831,#1B191F)!important;border:2px solid #0C0A0E!important;border-radius:8px!important;box-shadow:inset 0 0 0 2px #5C4A31,inset 0 0 0 3px #9C7C4B,0 18px 50px rgba(0,0,0,.6)!important;color:#EFE7D6}
+body.rpg-on.rpg-estilo #modal-root .modal h2,body.rpg-on.rpg-estilo #modal-root .modal h3{font-family:'Pixelify Sans',var(--sans);color:#F2C65A;letter-spacing:.3px}
+body.rpg-on.rpg-estilo #modal-root .modal .btn:not(.ghost){background:linear-gradient(180deg,#F2C65A,#C98C24);border:2px solid #0C0A0E;color:#2A1606;box-shadow:inset 0 0 0 1px #FFE9A8}
+body.rpg-on.rpg-estilo #modal-root .modal .btn.ghost{background:#2A2530;border:2px solid #0C0A0E;color:#E8D3A6;box-shadow:inset 0 0 0 1px #5C4A31}
+/* celular */
+@media (max-width:760px){
+  #aventura.estilo #rpg-perfil{left:8px;top:8px;gap:6px}
+  #aventura.estilo .rx-port{width:52px;height:52px}#aventura.estilo .rx-port svg{width:46px;height:46px}
+  #aventura.estilo .rx-ebar{width:86px}.rx-loc{max-width:170px;font-size:11.5px}
+  #aventura.estilo .pz-hud{left:auto;right:8px;top:8px}
+  #aventura.estilo #rpg-barra{left:0;right:0;bottom:0;justify-content:center;gap:0}
+  #aventura.estilo #rpg-barra .rx-side,#aventura.estilo #rpg-barra .rx-zoom{display:none}
+  #aventura.estilo .rx-mid{width:100%;border-radius:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+  #aventura.estilo .rx-hot{gap:2px;padding:4px;overflow-x:auto;justify-content:center}
+  #aventura.estilo .rx-slot{flex:none;width:34px;height:36px;font-size:16px}
+  #aventura.estilo .rx-slot small{display:none}
+  #aventura.estilo .gr-pad{bottom:96px}
+  #aventura.estilo .rpg-acao,#aventura.estilo .rpg-fala{bottom:calc(100px + env(safe-area-inset-bottom,0px))}
+  #aventura.estilo .gr-hint{bottom:104px}
+  #aventura.estilo #rpg-inv{bottom:96px;top:auto;max-height:calc(100vh - 170px)}
+}
 /* =====================================================================
    TABULEIRO VIVO, INTERAÇÃO NO MAPA E TELAS COMPACTAS (arquivo 124)
    ===================================================================== */
@@ -7300,7 +7429,8 @@ function LIB() {
   return [
     { id: "visual-herois", ic: "🧙", t: "Visual dos heróis", h: `<p>Os 8 heróis têm um desenho próprio do Pokegames: cabeça grande, traço grosso e cores vivas. Cada um carrega a sua marca: o Guerreiro a espada e o escudo, o Mago o chapéu e o cajado de cristal, o Arqueiro o arco, o Ladino o capuz e as adagas, o Clérigo o cajado dourado, o Domador o chapéu e o chicote, o Pesquisador os óculos e a lupa, e o Mercador a bolsa de moedas.</p>
       <p>As skins da <b>Loja & Visuais</b> mudam o desenho: a <b>roupa</b> troca as cores (algumas têm listras ou detalhes), a <b>capa</b> aparece nas costas (ou vira asas), o <b>chapéu</b> substitui o enfeite de cabeça do herói, o <b>acessório</b> vai no rosto ou no peito e a <b>aura</b> deixa um brilho em volta.</p>` },
-    { id: "aventura", ic: "🧭", t: "Aventura (RPG)", h: `<p>A <b>Aventura</b> (menu Competir, ou o botão 🧭 no alto do mapa) é um jogo a mais dentro do Pokegames, para andar e explorar em <b>visão 3D diagonal (isométrica)</b> — com ruas e praças de pedra em relevo, canais de água mais fundos, pontes, árvores e casas em 3D, barraquinhas e os 8 Ginásios em 3D (quem preferir pode alternar entre <b>📐 3D</b> e <b>🗺️ 2D</b> a qualquer momento pelo botão no topo). O tabuleiro continua igual, e os <b>Pokémon e as moedas são os mesmos</b> dos dois jogos.</p>
+    { id: "aventura", ic: "🧭", t: "Aventura (RPG)", h: `<p>A <b>Aventura</b> (menu Competir, ou o botão 🧭 no alto do mapa) é um jogo a mais dentro do Pokegames, para andar e explorar com a <b>vista de cima</b>, em pixel art de cores quentes (quem preferir pode trocar para a <b>📐 3D diagonal</b> no atalho 9 da barra). O tabuleiro continua igual, e os <b>Pokémon e as moedas são os mesmos</b> dos dois jogos.</p>
+      <p>🎮 <b>A tela da Aventura:</b> no canto de cima ficam o seu retrato com o nível do herói, as moedas, as lutas que ainda restam hoje e onde você está. Embaixo, a barra vermelha é a vida do 1º da equipe (é ele quem luta) e a azul é a experiência do herói. A barra de atalhos vai de <b>1 a 0</b>: 1 Equipe, 2 Equipamentos, 3 Mochila, 4 Missões, 5 Mapa, 6 Suporte, 7 Chat, 8 Chefe, 9 3D ou vista de cima, 0 Sair. Aperte o número no teclado ou toque no quadradinho. Para aproximar ou afastar, use a rodinha do mouse ou as teclas + e −. Na Mochila, toque num item para ver a ficha dele; a cor do nome mostra se é comum, incomum, raro, épico ou lendário, e as peças do herói mudam de cor com o + (couro, malha, aço, ouro).</p>
       <p>🥋 <b>Vale do Treino:</b> na trilha ao norte da Vila Aurora (no alto do penhasco) fica um vale com 8 estações de treino, onde os Pokémon ganham experiência sem lutar (veja o assunto Vale do Treino).</p>
       <p><b>Como andar e interagir:</b> além de usar WASD, as setas ou os botões na tela do celular, basta <b>clicar ou tocar em qualquer lugar do chão ou numa porta</b> que o seu herói vai andando sozinho até lá desviando de rios e muros! Chegue na porta de uma casa e aperte <b>E</b> (ou clique nela) para entrar: Loja Pokémon, Loja & Visuais, Creche (no celeiro), Centro Pokémon (na pousada da cidade), Casa de Leilões, a Feira (Mercado), o Mural do Jornal, a Fonte e a Estátua dos Campeões. Os moradores com "!" dão dicas, os Pokémon selvagens da área aparecem passeando visíveis no mato e os outros jogadores aparecem ao vivo. Na Vila Aurora, os moradores que passeiam pelas ruas são só enfeite: não falam nem lutam.</p>
       <p>🎒 <b>Inventário na tela (botão 🎒 ou tecla I):</b> abre uma janela flutuante sem fechar a Aventura, mostrando seu herói com os 5 equipamentos e o Pokémon de suporte, suas abas de Itens, Pokébolas e TMs, as 6 criaturas da equipe com barra de vida ao vivo e suas moedas. No canto esquerdo ficam o minimapa com bússola, seu nível, barra de experiência e a Missão Diária da Aventura, e embaixo o Chat com abas rápidas de Missões, Ir para… e Mundo.</p>
@@ -11112,7 +11242,7 @@ const AJ_LABELS = {
     lendarios: "Lendários que NÃO aparecem (números da Pokédex)", "noite": "🌙 Noite", "noite.on": "Noite ligada", "noite.inicio": "Noite começa (hora)", "noite.fim": "Noite termina (hora)", "noite.tipos": "Tipos que aparecem de noite em todas as áreas", "missoes": "📜 Missões dos moradores", "missoes.on": "Missões ligadas", "missoes.por_dia": "Missões por dia", "missoes.moedas_min": "Prêmio: moedas (mínimo)", "missoes.moedas_max": "Prêmio: moedas (máximo)", "missoes.itens": "Itens sorteados de prêmio", "ginasios": "🏟️ Ginásios", "ginasios.on": "Ginásios abertos", "ginasios.tentativas_dia": "Tentativas por dia em cada Ginásio", "ginasios.moedas": "Prêmio da insígnia: moedas", "ginasios.itens": "Prêmio da insígnia: itens", "ginasios.todas_moedas": "Prêmio de todas as insígnias: moedas", "ginasios.expira_min": "Minutos até a batalha do Ginásio virar derrota (0 = sem prazo)", "ginasios.moedas_por_nivel": "Prêmio: moedas por nível médio do Líder", "ginasios.revanche_on": "Revanche liberada (já com a insígnia)", "ginasios.revanche_pct": "Revanche: % das moedas do prêmio", "ginasios.revanche_pagas_dia": "Revanches vencidas por dia que pagam moedas (somando todos os Ginásios)", "ginasios.faixas": "Prêmio por faixa de rotas (itens, doces e TM)", "ginasios.todas_itens": "Prêmio de todas as insígnias: itens", "ginasios.lideres": "Líderes (nome, herói, tipo e time [espécie, nível])", "elite": "🏛️ Desafio do Planalto (Elite 4 e Campeão)", "elite.on": "Desafio do Planalto aberto", "elite.insignias_min": "Insígnias para entrar", "elite.tentativas_dia": "Tentativas por dia", "elite.time_max": "Pokémon que cada um leva (até 6)", "elite.moedas": "Prêmio da 1ª vitória (moedas)", "elite.itens": "Itens da 1ª vitória", "elite.doces": "Doces de Forja da 1ª vitória", "elite.repetir_moedas": "Prêmio das outras vitórias (moedas)", "elite.repetir_doces": "Doces de Forja das outras vitórias",
     "pvp": "⚔️ Batalha entre jogadores", "pvp.on": "Desafios na Aventura ligados", "pvp.distancia": "Distância para desafiar (casas)", "pvp.desafia_dia": "Desafios que cada um pode fazer por dia", "pvp.recebe_dia": "Vezes que cada um pode ser desafiado por dia", "pvp.prazo_horas": "Horas para responder o desafio (depois some)", "pvp.oferta_min": "Oferta mínima para não lutar (moedas)", "pvp.teto": "Usar o teto de nível das batalhas", "chefe": "👹 Chefe da rota", "chefe.on": "Chefe automático ligado", "chefe.dia_semana": "Dia da semana (0 = domingo, 6 = sábado)", "chefe.hora": "Hora em que aparece", "chefe.horas": "Quantas horas fica", "chefe.nivel": "Nível do chefe", "chefe.vidas": "Tamanho da barra (vezes a vida dele)", "chefe.turnos": "Turnos por luta", "chefe.tentativas_dia": "Lutas por dia de cada jogador", "chefe.especies": "Espécies sorteadas (números da Pokédex)", "chefe.moedas": "Prêmio para quem lutou: moedas", "chefe.itens": "Prêmio para quem lutou: itens", "chefe.top_moedas": "Extra para o 1º, 2º e 3º que mais bateram", "zonas.mato": "Área: Capim alto", "zonas.mato.nome": "Nome que aparece", "zonas.mato.regiao": "Região (não mude)", "zonas.mato.tipos": "Tipos (ex.: [\"AGUA\", \"GELO\"])", "zonas.mato.min": "Nível mínimo do selvagem", "zonas.mato.max": "Nível máximo do selvagem", "zonas.escura": "Área: Grama escura", "zonas.escura.nome": "Nome que aparece", "zonas.escura.regiao": "Região (não mude)", "zonas.escura.tipos": "Tipos (ex.: [\"AGUA\", \"GELO\"])", "zonas.escura.min": "Nível mínimo do selvagem", "zonas.escura.max": "Nível máximo do selvagem", "zonas.pantano": "Área: Pântano", "zonas.pantano.nome": "Nome que aparece", "zonas.pantano.regiao": "Região (não mude)", "zonas.pantano.tipos": "Tipos (ex.: [\"AGUA\", \"GELO\"])", "zonas.pantano.min": "Nível mínimo do selvagem", "zonas.pantano.max": "Nível máximo do selvagem", "zonas.pedra": "Área: Alto do penhasco", "zonas.pedra.nome": "Nome que aparece", "zonas.pedra.regiao": "Região (não mude)", "zonas.pedra.tipos": "Tipos (ex.: [\"AGUA\", \"GELO\"])", "zonas.pedra.min": "Nível mínimo do selvagem", "zonas.pedra.max": "Nível máximo do selvagem", "zonas.bosque": "Área: Bosque: mato", "zonas.bosque.nome": "Nome que aparece", "zonas.bosque.regiao": "Região (não mude)", "zonas.bosque.tipos": "Tipos (ex.: [\"AGUA\", \"GELO\"])", "zonas.bosque.min": "Nível mínimo do selvagem", "zonas.bosque.max": "Nível máximo do selvagem", "zonas.bosque_fundo": "Área: Bosque: mata funda", "zonas.bosque_fundo.nome": "Nome que aparece", "zonas.bosque_fundo.regiao": "Região (não mude)", "zonas.bosque_fundo.tipos": "Tipos (ex.: [\"AGUA\", \"GELO\"])", "zonas.bosque_fundo.min": "Nível mínimo do selvagem", "zonas.bosque_fundo.max": "Nível máximo do selvagem", "zonas.praia": "Área: Praia: dunas", "zonas.praia.nome": "Nome que aparece", "zonas.praia.regiao": "Região (não mude)", "zonas.praia.tipos": "Tipos (ex.: [\"AGUA\", \"GELO\"])", "zonas.praia.min": "Nível mínimo do selvagem", "zonas.praia.max": "Nível máximo do selvagem", "zonas.praia_fundo": "Área: Praia: costão", "zonas.praia_fundo.nome": "Nome que aparece", "zonas.praia_fundo.regiao": "Região (não mude)", "zonas.praia_fundo.tipos": "Tipos (ex.: [\"AGUA\", \"GELO\"])", "zonas.praia_fundo.min": "Nível mínimo do selvagem", "zonas.praia_fundo.max": "Nível máximo do selvagem", "zonas.deserto": "Área: Deserto: capim seco", "zonas.deserto.nome": "Nome que aparece", "zonas.deserto.regiao": "Região (não mude)", "zonas.deserto.tipos": "Tipos (ex.: [\"AGUA\", \"GELO\"])", "zonas.deserto.min": "Nível mínimo do selvagem", "zonas.deserto.max": "Nível máximo do selvagem", "zonas.deserto_fundo": "Área: Deserto: oásis distante", "zonas.deserto_fundo.nome": "Nome que aparece", "zonas.deserto_fundo.regiao": "Região (não mude)", "zonas.deserto_fundo.tipos": "Tipos (ex.: [\"AGUA\", \"GELO\"])", "zonas.deserto_fundo.min": "Nível mínimo do selvagem", "zonas.deserto_fundo.max": "Nível máximo do selvagem", "zonas.pedreira": "Área: Pedreira: entrada", "zonas.pedreira.nome": "Nome que aparece", "zonas.pedreira.regiao": "Região (não mude)", "zonas.pedreira.tipos": "Tipos (ex.: [\"AGUA\", \"GELO\"])", "zonas.pedreira.min": "Nível mínimo do selvagem", "zonas.pedreira.max": "Nível máximo do selvagem", "zonas.pedreira_fundo": "Área: Pedreira: fundo da gruta", "zonas.pedreira_fundo.nome": "Nome que aparece", "zonas.pedreira_fundo.regiao": "Região (não mude)", "zonas.pedreira_fundo.tipos": "Tipos (ex.: [\"AGUA\", \"GELO\"])", "zonas.pedreira_fundo.min": "Nível mínimo do selvagem", "zonas.pedreira_fundo.max": "Nível máximo do selvagem", "zonas.charco": "Área: Charco: margem", "zonas.charco.nome": "Nome que aparece", "zonas.charco.regiao": "Região (não mude)", "zonas.charco.tipos": "Tipos (ex.: [\"AGUA\", \"GELO\"])", "zonas.charco.min": "Nível mínimo do selvagem", "zonas.charco.max": "Nível máximo do selvagem", "zonas.charco_fundo": "Área: Charco: brejo escuro", "zonas.charco_fundo.nome": "Nome que aparece", "zonas.charco_fundo.regiao": "Região (não mude)", "zonas.charco_fundo.tipos": "Tipos (ex.: [\"AGUA\", \"GELO\"])", "zonas.charco_fundo.min": "Nível mínimo do selvagem", "zonas.charco_fundo.max": "Nível máximo do selvagem", "zonas.pico": "Área: Pico: encosta", "zonas.pico.nome": "Nome que aparece", "zonas.pico.regiao": "Região (não mude)", "zonas.pico.tipos": "Tipos (ex.: [\"AGUA\", \"GELO\"])", "zonas.pico.min": "Nível mínimo do selvagem", "zonas.pico.max": "Nível máximo do selvagem", "zonas.pico_fundo": "Área: Pico: cume", "zonas.pico_fundo.nome": "Nome que aparece", "zonas.pico_fundo.regiao": "Região (não mude)", "zonas.pico_fundo.tipos": "Tipos (ex.: [\"AGUA\", \"GELO\"])", "zonas.pico_fundo.min": "Nível mínimo do selvagem", "zonas.pico_fundo.max": "Nível máximo do selvagem", "zonas.vulcao": "Área: Vulcão: encosta", "zonas.vulcao.nome": "Nome que aparece", "zonas.vulcao.regiao": "Região (não mude)", "zonas.vulcao.tipos": "Tipos (ex.: [\"AGUA\", \"GELO\"])", "zonas.vulcao.min": "Nível mínimo do selvagem", "zonas.vulcao.max": "Nível máximo do selvagem", "zonas.vulcao_fundo": "Área: Vulcão: cratera", "zonas.vulcao_fundo.nome": "Nome que aparece", "zonas.vulcao_fundo.regiao": "Região (não mude)", "zonas.vulcao_fundo.tipos": "Tipos (ex.: [\"AGUA\", \"GELO\"])", "zonas.vulcao_fundo.min": "Nível mínimo do selvagem", "zonas.vulcao_fundo.max": "Nível máximo do selvagem", "zonas.estrada": "Área: Estrada da Vitória: trilha", "zonas.estrada.nome": "Nome que aparece", "zonas.estrada.regiao": "Região (não mude)", "zonas.estrada.tipos": "Tipos (ex.: [\"AGUA\", \"GELO\"])", "zonas.estrada.min": "Nível mínimo do selvagem", "zonas.estrada.max": "Nível máximo do selvagem", "zonas.estrada_fundo": "Área: Estrada da Vitória: desfiladeiro", "zonas.estrada_fundo.nome": "Nome que aparece", "zonas.estrada_fundo.regiao": "Região (não mude)", "zonas.estrada_fundo.tipos": "Tipos (ex.: [\"AGUA\", \"GELO\"])", "zonas.estrada_fundo.min": "Nível mínimo do selvagem", "zonas.estrada_fundo.max": "Nível máximo do selvagem" },
   praca: { on: "Praça aberta para os jogadores", envio_seg: "Segundos entre avisos de posição (menor = mais suave, gasta mais)", mascote: "Pokémon da equipe acompanha o jogador", baloes: "Balão com a fala do chat em cima do jogador" },
-  visual: { on: "Painéis novos por cima do mapa", tela_cheia_padrao: "Começar com o menu lateral recolhido (quem nunca escolheu)", chat_fixo: "Chat fixo no canto da tela", herois_novos: "Heróis no estilo novo (desligado = pixel art antigo)", corrida: "Quadro da corrida (1º lugar e casas atrás) no mapa", mapa_novo: "Mapa com trilha marcada, mar em volta e moldura (recarregue a página)", vila_nova: "Minha Vila nova (desenho grande com a Fazenda; desligado = desenho antigo)", aventura_viva: "Bosque Sussurrante novo, Ginásio estufa e vagalumes na Aventura", tabuleiro_vivo: "Tabuleiro vivo (trilhas curvas, peças em relevo, água/nuvens vivas, prévia de casas, placas nas bifurcações e caminhada em pulinhos)", telas_compactas: "Menu e janelas compactos (grupos em 2 colunas, busca rápida, abas por categoria e moedas no topo)", aventura_iso: "Aventura em 3D diagonal (isométrica) com painéis RPG e Inventário na tela (desligado = visão 2D clássica)" },
+  visual: { on: "Painéis novos por cima do mapa", tela_cheia_padrao: "Começar com o menu lateral recolhido (quem nunca escolheu)", chat_fixo: "Chat fixo no canto da tela", herois_novos: "Heróis no estilo novo (desligado = pixel art antigo)", corrida: "Quadro da corrida (1º lugar e casas atrás) no mapa", mapa_novo: "Mapa com trilha marcada, mar em volta e moldura (recarregue a página)", vila_nova: "Minha Vila nova (desenho grande com a Fazenda; desligado = desenho antigo)", aventura_viva: "Bosque Sussurrante novo, Ginásio estufa e vagalumes na Aventura", tabuleiro_vivo: "Tabuleiro vivo (trilhas curvas, peças em relevo, água/nuvens vivas, prévia de casas, placas nas bifurcações e caminhada em pulinhos)", telas_compactas: "Menu e janelas compactos (grupos em 2 colunas, busca rápida, abas por categoria e moedas no topo)", aventura_iso: "Deixar os jogadores escolherem a Aventura em 3D diagonal (botão 9 da barra)", aventura_iso_padrao: "Aventura começa em 3D diagonal para quem nunca escolheu (desligado = vista de cima)", aventura_estilo: "Aventura no estilo RPG clássico (retrato do herói, barras de vida e EXP, atalhos de 1 a 0, cores quentes)" },
   vale: { on: "Vale do Treino aberto para os jogadores", treinos_dia: "Treinos por dia (cada jogador)", exp_ref: "Força do treino (experiência de referência; 120 ≈ vencer um selvagem do mesmo nível)", xp_mult: "Multiplicador da experiência",
     afinidade_mult: "Bônus quando o tipo combina com a estação (1,5 = +50%)", nota_min: "Nota mínima para ganhar experiência", duracao_min_seg: "Segundos mínimos de um treino", duracao_max_min: "Minutos máximos (depois disso o treino vence sem XP)",
     estacoes: "Estações (nome e tipos que combinam com cada uma)", ranking: "🏆 Top 3 das estações e prêmio da temporada", "ranking.on": "Mostrar o Top 3 e premiar no fim da temporada",
@@ -14439,13 +14569,14 @@ function rpgCarregar(r = AV.r) {
 const rpgIsoPermitido = () => S.cfg?.visual?.aventura_iso !== false;
 function rpgIsoOn() {
   if (!rpgIsoPermitido()) return false;
-  if (AV.isoPref == null) { try { AV.isoPref = localStorage.getItem("pg-rpg-iso"); } catch { AV.isoPref = null; } }
-  return AV.isoPref !== "0";
+  // arquivo 130: a vista de cima volta a ser a padrão; o 3D fica no botão e o admin pode torná-lo padrão em Ajustes
+  if (AV.isoPref == null) { try { AV.isoPref = localStorage.getItem("pg-rpg-iso2"); } catch { AV.isoPref = null; } }
+  return AV.isoPref == null ? S.cfg?.visual?.aventura_iso_padrao === true : AV.isoPref === "1";
 }
 function rpgToggleIso() {
   if (!rpgIsoPermitido()) return toast("A visão 3D está desligada nos Ajustes do jogo.", true);
   AV.isoPref = rpgIsoOn() ? "0" : "1";
-  try { localStorage.setItem("pg-rpg-iso", AV.isoPref); } catch {}
+  try { localStorage.setItem("pg-rpg-iso2", AV.isoPref); } catch {}
   AV.autoPath = null; AV.autoAlvo = null;
   const cv = $("#rpg-cv"); if (cv) cv.classList.toggle("iso", rpgIsoOn());
   sfx("tick"); rpgHud();
@@ -15401,6 +15532,99 @@ function rpgInvTms() {
   for (const [k, nome] of Object.entries(PK_STONES)) if (bag[k]) out.push({ ic: "💎", n: bag[k], nome, d: "Pedra de evolução. Use na tela de Pokémon.", v: "pokemon" });
   return out;
 }
+// =================================================================
+// AVENTURA NO ESTILO RPG CLÁSSICO (arquivo 130, pedido do dono em 09/12/2026, a partir de uma imagem de
+// referência que não foi copiada): vista de cima com cores quentes, retrato do herói com nível, moedas e
+// lutas do dia, barras de vida (1º da equipe) e experiência (herói), barra de atalhos numerada de 1 a 0,
+// zoom pela rodinha ou + e −, painéis escuros com moldura dourada e fichas de item coloridas pela raridade.
+// Liga/desliga em Ajustes do jogo → Visual (aventura_estilo). Nada de regra muda.
+// =================================================================
+const rpgEstiloOn = () => S.cfg?.visual?.aventura_estilo !== false;
+const RPG_ZOOM = { pc: [40, 48, 64], cel: [32, 40, 48] };
+function rpgZoomTile(W0) {
+  const L = W0 > 900 ? RPG_ZOOM.pc : RPG_ZOOM.cel;
+  if (AV.zoom == null) { let v = null; try { v = localStorage.getItem("pg-rpg-zoom"); } catch {} AV.zoom = v == null || isNaN(+v) ? 1 : Math.max(0, Math.min(2, +v)); }
+  return L[AV.zoom] ?? L[1];
+}
+function rpgZoom(d) { const z = Math.max(0, Math.min(2, (AV.zoom ?? 1) + d)); if (z === AV.zoom) return; AV.zoom = z; sfx("tick"); try { localStorage.setItem("pg-rpg-zoom", String(z)); } catch {} }
+const rpgMissaoAtiva = () => { const ms = AV.st?.missoes || []; return ms.find(m => !m.resgatada && m.prog >= m.meta) || ms.find(m => !m.resgatada) || null; };
+function rpgPerfilRender() {
+  const el = $("#rpg-perfil"); if (!el || !S.me) return;
+  const R0 = RPG_REG[AV.r] || {}, st = AV.st, z = AV.g ? rpgZonaKey(rpgAt(AV.x, AV.y)) : null, zi = z ? rpgZonaInfo(z) : null;
+  const tot = st?.batalhas_dia ?? 0, rest = Math.max(0, tot - (st?.batalhas ?? 0)), pct = tot ? Math.round(rest * 100 / tot) : 0;
+  const ms = st?.missoes || [], prontas = ms.filter(m => !m.resgatada && m.prog >= m.meta).length;
+  el.innerHTML = `<button type="button" class="rx-port rx-pnl" data-rpg="inv" title="Inventário (I)">${avatarSVG(S.me, 2.6)}<b class="rx-lv" title="Nível do herói">${S.me.level ?? 1}</b>${prontas ? `<i class="rx-dot" title="Prêmio de missão pronto"></i>` : ""}</button>
+    <div class="rx-col">
+      <div class="rx-pill rx-pnl" title="Moedas">${coinSVG()}${(S.me.coins ?? 0).toLocaleString("pt-BR")}</div>
+      ${st ? `<div class="rx-ener rx-pnl" title="Lutas contra selvagens que ainda restam hoje"><span>⚔️</span><div class="rx-ebar"><i style="width:${pct}%"></i><em>${rest}/${tot}</em></div></div>` : ""}
+      <div class="rx-loc rx-pnl">${R0.ic || "🧭"} ${esc(R0.nome || "")}${zi ? ` · <span>${esc(zi.nome)} Nv ${zi.min}–${zi.max}</span>` : ""}${st?.noite && !R0.mina ? " · 🌙" : ""}</div>
+    </div>`;
+  const mi = $("#rpg-missao"), m = rpgMissaoAtiva();
+  if (mi) { mi.hidden = !m; if (m) { const ok = m.prog >= m.meta; mi.classList.toggle("ok", ok); mi.innerHTML = `<span class="rx-ex">${ok ? "🎁" : "!"}</span><div><b>${ok ? "Prêmio pronto!" : "Missão do dia"}</b><small>${esc(rpgMissaoTxt(m))} (${m.prog}/${m.meta})</small></div>`; } }
+}
+function rpgBarraRender() {
+  const el = $("#rpg-barra"); if (!el || !S.me) return;
+  const st = AV.st, lead = pkTeam()[0], hp = lead ? Math.max(0, Math.min(100, Math.round(treinoHpOf(lead)))) : 0;
+  const xp = xpInfo(S.me), xpp = Math.max(0, Math.min(100, Math.round(xp.pct || 0)));
+  const ms = st?.missoes || [], prontas = ms.filter(m => !m.resgatada && m.prog >= m.meta).length, ch = st?.chefe?.status === "ativo" ? st.chefe : null;
+  const iso = rpgIsoOn(), chatMin = $("#rpg-chat")?.classList.contains("min");
+  const SLOTS = [["1", "🐾", "Minha equipe", "equipe"], ["2", "🛡️", "Equipamentos", "equip"], ["3", "🎒", "Mochila (I)", "inv"], ["4", "📜", "Missões", "missoes", prontas],
+    ["5", "🗺️", "Mapa com guia (M)", "rotas"], ["6", "🤝", "Pokémon de suporte", "suporte"], ["7", "💬", chatMin ? "Abrir o chat" : "Recolher o chat", "chatmin"],
+    ["8", "👹", ch ? `Chefe: ${pkName(ch.especie)}` : "Sem chefe agora", "chefe", 0, !ch], ["9", iso ? "🗺️" : "📐", iso ? "Ver de cima (2D)" : "Ver em 3D diagonal", "iso", 0, !rpgIsoPermitido()], ["0", "🚪", "Voltar ao tabuleiro", "sair"]];
+  const slot = ([n, ic, nm, act, badge, off]) => `<button type="button" class="rx-slot ${act === "chefe" && !off ? "chefe" : ""} ${act === "inv" && !$("#rpg-inv")?.hidden ? "on" : ""}" data-slot="${n}" data-rpg="${act}" ${off ? "disabled" : ""} aria-label="${esc(nm)}"><span>${ic}</span><kbd>${n}</kbd><small>${esc(nm)}</small>${badge ? `<b class="mb red">${badge}</b>` : ""}</button>`;
+  const time = pkTeam().slice(0, 4).map(m => { const h = Math.max(0, Math.min(100, Math.round(treinoHpOf(m)))); return `<button type="button" class="rx-mini" data-rpg="equipe" title="${esc(pkName(m.species_id))} · Nv ${m.level} · vida ${h}%"><img src="${SPRITE(m.species_id)}" alt=""><i><b class="${h < 25 ? "low" : h < 60 ? "mid" : ""}" style="width:${h}%"></b></i></button>`; }).join("");
+  const ins = rpgInsig().length, tot = Object.keys(rpgLideres()).length;
+  el.innerHTML = `<div class="rx-side rx-pnl">${time || `<button type="button" class="rx-mini" data-rpg="equipe" title="Montar a equipe">🐾</button>`}</div>
+    <div class="rx-mid rx-pnl">
+      <div class="rx-bars" style="padding-top:6px">
+        <div class="rx-bar hp" title="${lead ? `Vida de ${esc(pkName(lead.species_id))}, o 1º da equipe (é ele quem luta)` : "Sem Pokémon na equipe"}"><i style="width:${hp}%"></i><em>${lead ? `${esc(pkName(lead.species_id))} ${hp}/100` : "Sem equipe"}</em></div>
+        <div class="rx-bar mp" title="Experiência do herói até o próximo nível"><i style="width:${xpp}%"></i><em>EXP ${xpp}%</em></div>
+      </div>
+      <div class="rx-hot">${SLOTS.map(slot).join("")}</div>
+    </div>
+    <div class="rx-side rx-pnl">
+      <button type="button" class="rx-mini" data-rpg="rotas" title="Insígnias: ${ins} de ${tot}">🏅<em>${ins}</em></button>
+      <button type="button" class="rx-mini" data-rpg="rotas" title="Treinadores por perto">👥<em>${AV.onlineN ?? 1}</em></button>
+      <button type="button" class="rx-mini" title="${st?.noite ? "Noite: Fantasmas e Sombrios aparecem" : "Dia"}">${st?.noite ? "🌙" : "☀️"}</button>
+      <button type="button" class="rx-mini" data-rpg="som" title="${S.sound ? "Desligar o som" : "Ligar o som"}">${S.sound ? "🔊" : "🔇"}</button>
+    </div>
+    ${rpgIsoOn() ? "" : `<div class="rx-zoom rx-pnl" title="Aproximar ou afastar (rodinha do mouse, + e −)"><button type="button" data-rpgzoom="1" aria-label="Aproximar">+</button><button type="button" data-rpgzoom="-1" aria-label="Afastar">−</button></div>`}`;
+}
+// raridade só pela aparência do item (nada de chance): comum, incomum, raro, épico, lendário
+const RX_RAR = { comum: "Comum", incomum: "Incomum", raro: "Raro", epico: "Épico", lendario: "Lendário" };
+function rpgItemRar(it, aba) {
+  const n = norm(it.nome || "");
+  if (/master|hm\b|hm\d|^hm/.test(n)) return "lendario";
+  if (/ultra|cabo/.test(n)) return "epico";
+  if (aba === "tms" || /great|grande|revive|full|max|pedra/.test(n)) return "raro";
+  if (/super|hyper|x /.test(n)) return "incomum";
+  return "comum";
+}
+function rpgItemCard(it, aba) {
+  const r = rpgItemRar(it, aba), tipo = aba === "bolas" ? "Pokébola" : aba === "tms" ? "Máquina de golpe" : "Item";
+  return `<div class="rx-card r-${r}"><div class="rx-card-h"><span class="rx-card-ic">${it.ic}</span><div><b>${esc(it.nome)}</b><small>${tipo} · ${RX_RAR[r]}</small></div></div>
+    ${it.d ? `<p>${esc(it.d)}</p>` : ""}<div class="rx-card-f"><span>${it.n !== "" && it.n != null ? `Quantidade: <b style="color:#EFE7D6">${it.n}</b>` : ""}</span>${it.v ? `<button type="button" class="btn small" data-rinv-go="${it.v}">Abrir</button>` : ""}</div></div>`;
+}
+// ficha da peça do herói (passar o mouse): o + vira a raridade, como couro → malha → aço → ouro do boneco
+function rpgEqCard(sl) {
+  const [ic, nome, txt] = EQ_SLOTS[sl] || [], p = (AV.eq?.minhas || []).find(x => x.slot === sl && x.equipada);
+  if (!ic) return "";
+  if (!p) return `<div class="rx-card r-comum"><div class="rx-card-h"><span class="rx-card-ic">${ic}</span><div><b>${esc(nome)}</b><small>Vazio</small></div></div><p>Nenhuma peça vestida aqui.</p><div class="rx-card-f"><span>Clique para equipar</span></div></div>`;
+  const n = p.nivel, r = n >= 9 ? "lendario" : n >= 6 ? "epico" : n >= 3 ? "raro" : n >= 1 ? "incomum" : "comum", mat = n >= 9 ? "Ouro" : n >= 6 ? "Aço" : n >= 3 ? "Malha" : "Couro";
+  return `<div class="rx-card r-${r}"><div class="rx-card-h"><span class="rx-card-ic">${ic}</span><div><b>${esc(nome)} +${n}</b><small>${mat} · ${RX_RAR[r]}</small></div></div>
+    <p>Bônus: <span class="rx-bon">${esc(txt())}</span></p>${eqForca(n)}<div class="rx-card-f"><span>${n >= 9 ? "Refino máximo" : "Refine com Doces de Forja"}</span><span>Clique para abrir</span></div></div>`;
+}
+function rpgTipMostra(e) {
+  const t = e.target.closest?.("[data-rxtip]"), box = $("#rpg-tipcard"); if (!box || !rpgEstiloOn()) return;
+  if (!t || matchMedia?.("(pointer:coarse)")?.matches) return;
+  const [tp, v] = t.dataset.rxtip.split(":"), html = tp === "eq" ? rpgEqCard(v) : "";
+  if (!html) return;
+  box.innerHTML = html; box.hidden = false;
+  const r = t.getBoundingClientRect(), w = 260, h = box.offsetHeight || 150;
+  let x = r.left - w - 10; if (x < 8) x = r.right + 10; let y = Math.min(innerHeight - h - 8, Math.max(8, r.top - 10));
+  box.style.left = `${x}px`; box.style.top = `${y}px`;
+}
+function rpgTipEsconde() { const b = $("#rpg-tipcard"); if (b) b.hidden = true; }
 function rpgInvRender() {
   const el = $("#rpg-inv"); if (!el || el.hidden || !S.me) return;
   AV.invTab = AV.invTab || "itens";
@@ -15413,7 +15637,7 @@ function rpgInvRender() {
   const E = AV.eq, slotBtn = sl => {
     const [ic, nome] = EQ_SLOTS[sl], p = (E?.minhas || []).find(x => x.slot === sl && x.equipada);
     const tier = !p ? "" : p.nivel >= 9 ? "t3" : p.nivel >= 6 ? "t2" : "t1";
-    return `<button type="button" class="rinv-eq ${p ? tier : "vazio"}" data-rpg="equip" title="${esc(nome)}${p ? ` +${p.nivel}` : " (vazio · clique para equipar)"}">${ic}${p ? `<i>+${p.nivel}</i>` : ""}</button>`;
+    return `<button type="button" class="rinv-eq ${p ? tier : "vazio"}" data-rpg="equip" data-rxtip="eq:${sl}" ${rpgEstiloOn() ? "" : `title="${esc(nome)}${p ? ` +${p.nivel}` : " (vazio · clique para equipar)"}"`}>${ic}${p ? `<i>+${p.nivel}</i>` : ""}</button>`;
   };
   const sup = rpgSup();
   const supBtn = `<button type="button" class="rinv-eq ${sup ? "" : "vazio"}" data-rpg="suporte" title="${sup ? `Suporte: ${esc(pkName(sup.species_id))} Nv ${sup.level}` : "Escolher Pokémon de suporte"}">${sup ? `<img src="${SPRITE(sup.species_id)}" alt="" style="width:30px;height:30px;image-rendering:pixelated">` : "🎒"}</button>`;
@@ -15434,7 +15658,8 @@ function rpgInvRender() {
         <div class="hx-grade">${grade}</div>
       </div>
     </div>
-    <div class="hx-inv-info">${sel ? `<b>${esc(sel.nome)}</b> <span>${esc(sel.d)}</span><button type="button" class="btn small ghost" data-rinv-go="${sel.v}">Abrir</button>` : `<span class="muted">Toque num item ou peça para ver os detalhes.</span>`}</div>
+    ${rpgEstiloOn() ? (sel ? rpgItemCard(sel, aba) : `<div class="hx-inv-info"><span class="muted">Toque num item para ver a ficha dele. Passe o mouse nas peças do herói.</span></div>`)
+      : `<div class="hx-inv-info">${sel ? `<b>${esc(sel.nome)}</b> <span>${esc(sel.d)}</span><button type="button" class="btn small ghost" data-rinv-go="${sel.v}">Abrir</button>` : `<span class="muted">Toque num item ou peça para ver os detalhes.</span>`}</div>`}
     <div class="hx-inv-sub">Criaturas na Equipe <button type="button" class="btn ghost small" data-rpg="equipe" style="float:right;padding:1px 8px;font-size:11px;min-height:20px">Organizar</button></div>
     <div class="hx-time">${time.map(m => { const hp = Math.max(0, Math.min(100, Math.round(treinoHpOf(m)))); return `<button type="button" class="hx-mon rinv-mon" data-rpg="equipe" title="${esc(pkName(m.species_id))} · Nv ${m.level} (${hp}% PV)"><img src="${SPRITE(m.species_id)}" alt=""><small>Lv. ${m.level}</small><span class="rinv-hp"><i class="${hp <= 25 ? "low" : hp <= 60 ? "mid" : ""}" style="width:${hp}%"></i></span></button>`; }).join("")}${time.length < 6 ? `<button type="button" class="hx-mon mais" data-rpg="equipe" title="Adicionar à equipe">＋</button>` : ""}</div>
     <div class="hx-inv-pe"><span title="Pokémon na coleção">🐾 <b>${(S.pk?.mons || []).length}/${maxCol}</b></span><span title="Doces de Forja">🍬 <b>${E?.doces ?? 0}</b></span><span class="hx-moedas" title="Moedas">${coinSVG()}<b>${(S.me.coins ?? 0).toLocaleString("pt-BR")}</b></span></div>`;
@@ -15473,7 +15698,8 @@ function rpgChatAbaRender() {
 function rpgRoot() {
   let el = $("#aventura"); if (el) return el;
   el = document.createElement("div"); el.id = "aventura"; el.hidden = true;
-  el.innerHTML = `<canvas id="rpg-cv" aria-label="Aventura: clique no chão ou use WASD e as setas"></canvas>
+  el.innerHTML = `<canvas id="rpg-cv" aria-label="Aventura: clique no chão ou use WASD e as setas"></canvas><div class="rx-vinheta"></div>
+    <div id="rpg-perfil"></div><button type="button" id="rpg-missao" class="rx-pnl" data-rpg="missoes" hidden></button><div id="rpg-barra"></div><div id="rpg-tipcard" hidden></div>
     <div id="rpg-mini-box" class="rpg-mini" title="Clique para abrir o Mapa Grande (M)">
       <div class="rpg-mini-top"><b id="rpg-mini-tit">Vila Aurora</b><small id="rpg-mini-on">👥 1</small></div>
       <div class="rpg-mini-wrap"><canvas id="rpg-mini" width="176" height="176"></canvas>
@@ -15543,6 +15769,8 @@ function rpgRoot() {
     if (rg) { rpgInvToggle(false); rpgClose(false); AV.volta = true; return ACTIONS.go(rg.dataset.rinvGo); }
     if (e.target.closest("[data-rpg='chatmin']")) { const c = $("#rpg-chat"); c?.classList.toggle("min"); rpgChatAbaRender(); try { localStorage.setItem("pg-rpg-chat-min", c?.classList.contains("min") ? "1" : "0"); } catch {} return; }
     if (e.target.closest("[data-rpg='chefe']")) return rpgChefeAbrir();
+    const zb = e.target.closest("[data-rpgzoom]"); if (zb) return rpgZoom(+zb.dataset.rpgzoom);
+    if (e.target.closest("[data-rpg='som']")) { ACTIONS.sound(); return rpgBarraRender(); }
     if (e.target.closest("#rpg-acao")) return rpgUsar();
     if (e.target.closest("#rpg-fala")) return rpgFalaProx();
     if (e.target.id === "rpg-cv") {
@@ -15551,6 +15779,9 @@ function rpgRoot() {
       if (c) rpgAndarAte(c[0], c[1], true);
     }
   });
+  const cvz = el.querySelector("#rpg-cv");   // arquivo 130: rodinha do mouse aproxima ou afasta (só na vista de cima)
+  cvz.addEventListener("wheel", e => { if (rpgIsoOn() || !rpgEstiloOn()) return; e.preventDefault(); rpgZoom(e.deltaY < 0 ? 1 : -1); }, { passive: false });
+  el.addEventListener("mouseover", rpgTipMostra); el.addEventListener("mouseout", e => { if (e.target.closest?.("[data-rxtip]")) rpgTipEsconde(); });
   const pad = el.querySelector(".gr-pad");
   const press = e => { const b = e.target.closest("[data-dir]"); if (!b) return; e.preventDefault(); AV.autoPath = null; AV.autoAlvo = null; AV.keys.clear(); AV.keys.add(b.dataset.dir); b.setPointerCapture?.(e.pointerId); };
   const lift = e => { e.preventDefault?.(); AV.keys.clear(); };
@@ -15562,6 +15793,8 @@ document.addEventListener("keydown", e => {
   if (!AV.open || document.querySelector(".modal-bg") || e.target.matches?.("input,textarea,select")) return;
   const k = e.key.toLowerCase();
   if (k === "m") { e.preventDefault(); return rpgRotas("local"); }
+  if (rpgEstiloOn() && /^[0-9]$/.test(k)) { const b = $(`#rpg-barra [data-slot="${k}"]`); if (b && !b.disabled) { e.preventDefault(); b.click(); } return; }   // arquivo 130
+  if (rpgEstiloOn() && (k === "+" || k === "=" || k === "-")) { e.preventDefault(); return rpgZoom(k === "-" ? -1 : 1); }
   if (k === "i" || k === "b") { e.preventDefault(); sfx("tick"); return rpgInvToggle(); }
   if (k === "e" || k === "enter" || k === " ") { e.preventDefault(); return AV.fala ? rpgFalaProx() : rpgUsar(); }
   if (k === "escape") {
@@ -15583,6 +15816,7 @@ async function rpgOpen() {
   AV.open = true; AV.busy = false; AV.keys.clear(); AV.autoPath = null; AV.autoAlvo = null; el.hidden = false; document.body.classList.add("gr-on", "rpg-on");
   document.body.classList.toggle("hx-gr", hxOn());
   $("#rpg-cv", el)?.classList.toggle("iso", rpgIsoOn());
+  el.classList.toggle("estilo", rpgEstiloOn()); document.body.classList.toggle("rpg-estilo", rpgEstiloOn());   // arquivo 130
   $("#rpg-chat", el).hidden = hxCfg().chat_fixo === false;
   try { $("#rpg-chat", el).classList.toggle("min", localStorage.getItem("pg-rpg-chat-min") === "1"); } catch {}
   if (grChatOn()) { if (!S.chat.loaded) loadChat().then(rpgChatRender); else rpgChatRender(); hxChatVisto(); }
@@ -15613,7 +15847,7 @@ function rpgClose(sai = true) {
   AV.open = false; AV.keys.clear(); AV.autoPath = null; AV.autoAlvo = null; cancelAnimationFrame(AV.raf); rpgFalaFecha();
   try { localStorage.setItem(rpgPosKey(), JSON.stringify({ r: AV.r, x: AV.x, y: AV.y })); } catch {}
   if (sai) rpgNetLeave();
-  const el = $("#aventura"); if (el) el.hidden = true; document.body.classList.remove("gr-on", "rpg-on");
+  const el = $("#aventura"); if (el) el.hidden = true; document.body.classList.remove("gr-on", "rpg-on", "rpg-estilo"); rpgTipEsconde();
 }
 function rpgSair() { AV.volta = false; rpgClose(); if ($("#game")) renderHUD(); }
 function rpgVoltaCheck() { if (AV.volta && !AV.open && !S.win && !GR.open && !PZ.open && $("#game")) { AV.volta = false; rpgOpen(); } }
@@ -15740,6 +15974,7 @@ function rpgMiniDesenha(todos) {
   const n = todos.filter(o => !o.npc && !o.passante).length, mt = $("#rpg-mini-tit"), mo = $("#rpg-mini-on");
   if (mt) mt.textContent = RPG_REG[AV.r]?.nome || "";
   if (mo) mo.textContent = `👥 ${n}`;
+  if (AV.onlineN !== n) { AV.onlineN = n; if (rpgEstiloOn()) rpgBarraRender(); }
 }
 function rpgAtoresLista(dpr) {
   const eu = { uid: pkMe(), fx: AV.fx, fy: AV.fy, f: AV.face, n: S.me?.name, ch: S.me, eu: true, m: rpgSegue() ? pkTeam()[0]?.species_id : null, eq: eqSoma(AV.eq), eqs: eqSlotsDe(AV.eq), dir: AV.dir || "down", anda: !!AV.moving, tx: AV.ax, ty: AV.ay, pulo: AV.moving ? Math.abs(Math.sin(AV.moving.t * Math.PI)) * 3 * dpr : 0 };
@@ -15958,13 +16193,16 @@ function rpgPinta(now) {
   const dpr = Math.min(2, window.devicePixelRatio || 1), W0 = cv.clientWidth, H0 = cv.clientHeight;
   if (cv.width !== Math.round(W0 * dpr) || cv.height !== Math.round(H0 * dpr)) { cv.width = Math.round(W0 * dpr); cv.height = Math.round(H0 * dpr); }
   const g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
-  const tile = (W0 > 900 ? 64 : 48) * dpr, k = tile / 32, MW = AV.img.width * k, MH = AV.img.height * k;
+  const tile = (rpgEstiloOn() ? rpgZoomTile(W0) : (W0 > 900 ? 64 : 48)) * dpr, k = tile / 32, MW = AV.img.width * k, MH = AV.img.height * k;
   let cx = (AV.fx + .5) * tile - cv.width / 2, cy = (AV.fy + .5) * tile - cv.height / 2;
   cx = Math.round(MW <= cv.width ? (MW - cv.width) / 2 : Math.max(0, Math.min(MW - cv.width, cx)));
   cy = Math.round(MH <= cv.height ? (MH - cv.height) / 2 : Math.max(0, Math.min(MH - cv.height, cy)));
   AV._cam = { iso: false, cx, cy, tile };
   g.fillStyle = "#16301B"; g.fillRect(0, 0, cv.width, cv.height);
+  const quente = rpgEstiloOn() && !RPG_REG[AV.r]?.mina;   // arquivo 130: cores mais vivas e quentes
+  if (quente && "filter" in g) g.filter = "saturate(1.22) contrast(1.06) brightness(1.04)";
   g.drawImage(AV.img, cx / k, cy / k, cv.width / k, cv.height / k, 0, 0, cv.width, cv.height);
+  if (quente) { g.filter = "none"; g.save(); g.globalCompositeOperation = "soft-light"; g.fillStyle = "rgba(255,184,92,.34)"; g.fillRect(0, 0, cv.width, cv.height); g.restore(); }
   if (AV.guia?.r === AV.r && AV.guia.path?.length) {
     for (let i = 0; i < AV.guia.path.length; i++) {
       const [gx, gy] = AV.guia.path[i], onda = .55 + .45 * Math.sin(now / 220 - i * .55);
@@ -16555,6 +16793,7 @@ function rpgChefeAbrir() {
   });
 }
 function rpgTit() {   // barra superior direita estilo RPG + título compacto no celular
+  if (rpgEstiloOn() && AV.open) rpgPerfilRender();
   const tt = $("#rpg-tit"), lb = $("#rpg-loc-bar"), R0 = RPG_REG[AV.r]; if (!R0) return;
   if (tt) tt.textContent = `${R0.ic} ${R0.nome} · 📍 ${AV.x}, ${AV.y}${AV.st ? ` · ⚔️ ${AV.st.batalhas}/${AV.st.batalhas_dia}` : ""}${AV.st?.noite ? " · 🌙" : ""}`;
   if (lb) {
@@ -16597,6 +16836,7 @@ function rpgHud() {
   }
   const inv = $("#rpg-inv"); if (inv && !inv.hidden) rpgInvRender();
   rpgTit();
+  if (rpgEstiloOn()) { rpgPerfilRender(); rpgBarraRender(); }   // arquivo 130
 }
 ACTIONS["rpg-gym-next"] = async v => { await guarded(async () => { await Promise.all([loadPk(), loadTreino()]); }); await rpgGinasioLutar(v); };
 // =================================================================
@@ -18075,6 +18315,13 @@ function postCard(p, isNew) {
 // ---------- novidades prontas para o admin publicar (cada mudança do jogo ganha uma entrada aqui) ----------
 // Regra do projeto: toda mudança que os jogadores veem ganha uma entrada nova em NOVIDADES, com o texto pronto.
 const NOVIDADES = [
+  { id: "aventura-rpg-2026-12-09", sql: "130", title: "🎮 Aventura com cara de RPG clássico", body: () => `A Aventura ganhou cara de RPG clássico!
+• Vista de cima de novo, com cores mais quentes e vivas. Quem gostava do 3D diagonal ainda pode trocar no atalho 9.
+• No canto de cima: o seu retrato com o nível do herói, as moedas, as lutas que ainda restam hoje e o lugar onde você está.
+• Embaixo: a barra vermelha mostra a vida do 1º da equipe e a azul, a experiência do herói.
+• Barra de atalhos de 1 a 0 (aperte o número no teclado ou toque): Equipe, Equipamentos, Mochila, Missões, Mapa, Suporte, Chat, Chefe, 3D e Sair.
+• Aproxime ou afaste com a rodinha do mouse ou as teclas + e −.
+• Janelas escuras com moldura dourada e fichas de item coloridas pela raridade: comum, incomum, raro, épico e lendário.` },
   { id: "vale-8-2026-11-19", sql: "129", title: "🥋 Vale do Treino: 8 estações, treinos mais difíceis e desempate", body: () => `O Vale do Treino cresceu e ficou mais puxado!
 • Duas estações novas: 🎯 Estande de Pontaria (acerte o centro do alvo, que se mexe cada vez mais) e 🧺 Pomar das Frutas (pegue as frutas que caem e fuja das podres).
 • 🏊 Lago das Correntes mais difícil: quatro raias, a correnteza acelera, vêm mais pedras juntas e só dá para bater 2 vezes.
