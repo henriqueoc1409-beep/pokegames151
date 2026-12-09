@@ -21,8 +21,8 @@ language sql stable security definer set search_path = public, extensions as $$
                "grade": {"nome": "Grade de Ferro", "placas": 2, "precisa": ["portao", "ossos"]},
                "cofre": {"nome": "Cofre dos Três Selos", "placas": 3, "precisa": ["grade"], "opcional": true},
                "trono": {"nome": "Porta do Trono", "placas": 2, "precisa": ["grade", "sombra"]}},
-    "sentinelas": {"ossos": {"nome": "Guardião de Ossos", "especies": [104, 105], "delta": [1, 3], "precisa": ["portao"]},
-                   "sombra": {"nome": "Sombra do Corredor", "especies": [92, 93], "delta": [2, 4], "precisa": ["grade"]}},
+    "sentinelas": {"ossos": {"nome": "Guardião de Ossos", "especies": [104, 105, 228, 229], "delta": [1, 3], "precisa": ["portao"]},
+                   "sombra": {"nome": "Sombra do Corredor", "especies": [92, 93, 200, 198], "delta": [2, 4], "precisa": ["grade"]}},
     "chefe": {"nome": "Rei Sombrio", "especie": 94, "delta": 5, "vida_luta": 1.6, "barras": 2, "lutas": 3, "precisa": ["trono"]},
     "premio": {"moedas": 300, "doces": 2, "pecas": 1, "itens": {"max_pocao": 2, "reviver": 2}},
     "tesouro": {"moedas": 300, "doces": 2, "pecas": 1, "itens": {"restaurar_tudo": 1}},
@@ -340,7 +340,8 @@ begin
                       '{hp}', to_jsonb(ceil((wild->>'maxhp')::int * coalesce((c->'chefe'->>'vida_luta')::numeric, 1.6))::int));
     frase := '👑 O ' || (c->'chefe'->>'nome') || ' (' || (wild->>'name') || ', nível ' || lv || ') se levanta do trono! Cada ponto de dano conta para o grupo.';
   else
-    sp := (s->'especies'->>floor(random() * jsonb_array_length(s->'especies'))::int)::int;
+    -- só os Pokémon da geração liberada (os da 2ª entram com o interruptor ligado)
+    sp := coalesce((select x::int from jsonb_array_elements_text(s->'especies') x where public.gen_ok(x::int) order by random() limit 1), (s->'especies'->>0)::int);
     d0 := coalesce((s->'delta'->>0)::int, 0); d1 := coalesce((s->'delta'->>1)::int, d0);
     lv := greatest(3, least(100, m.level + d0 + floor(random() * (d1 - d0 + 1))::int));
     wild := public.ia_mon(sp, lv);
