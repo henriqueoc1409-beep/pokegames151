@@ -2718,6 +2718,28 @@ body.ui-comp #game.dock-min{--dock:66px}
     border:1px solid rgba(245,197,66,.55);background:rgba(20,16,8,.7);color:#FFE37A;font:700 12px/1 var(--mono);cursor:pointer}
 }
 @media (min-width:761px){.m-coin-chip{display:none}}
+/* ranking simples (arquivo 133) */
+.rk-big{gap:8px}.rk-big button{font-size:15px;padding:10px 16px;font-weight:800}
+.rk-mais{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-4px 0 12px;font-size:12px;color:var(--muted,#9aa)}
+.rk-mais button{all:unset;cursor:pointer;padding:3px 9px;border-radius:999px;border:1px solid rgba(255,255,255,.14);font-size:12px}
+.rk-mais button[aria-current="true"]{background:rgba(224,180,76,.2);border-color:#E0B44C;color:#FFE7A8}
+.rk-podio{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:6px 0 14px}
+.rkp{all:unset;cursor:pointer;position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;width:31%;max-width:190px;padding:10px 6px 0;border-radius:14px 14px 0 0;background:linear-gradient(#2A3650,#1A2236);border:2px solid rgba(201,160,90,.55);text-align:center}
+.rkp.p1{border-color:#FFD54A;background:linear-gradient(#4A3A12,#2A2410);padding-top:14px}.rkp.p2{border-color:#C9D2DC}.rkp.p3{border-color:#D08A4E}
+.rkp.me{box-shadow:0 0 0 3px rgba(120,200,255,.55)}
+.rkp-av svg{display:block;height:78px;width:auto}.rkp.p1 .rkp-av svg{height:96px}.rkp-md{font-size:26px;line-height:1;margin-top:-6px}
+.rkp-nm{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rkp-big{font-size:13px;font-weight:800;color:#FFE7A8}.rkp small{font-size:11px;opacity:.75}
+.rkp-base{display:block;width:100%;margin-top:6px;padding:6px 0;font-style:normal;font-weight:900;font-size:20px;background:rgba(0,0,0,.28);border-top:1px solid rgba(255,255,255,.12)}
+.rkp.p1 .rkp-base{padding:16px 0}.rkp.p2 .rkp-base{padding:10px 0}
+.rk-regra{margin:0 0 10px;font-size:13px;opacity:.85}.rk-simples{margin-bottom:12px}
+.rk-corrida{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.rkc{all:unset;cursor:pointer;display:grid;grid-template-columns:38px 40px minmax(110px,1.2fr) minmax(80px,2fr) 74px;align-items:center;gap:10px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08)}
+.rkc:hover{background:rgba(255,255,255,.08)}.rkc.me{background:rgba(224,180,76,.14);border-color:rgba(224,180,76,.6)}
+.rkc-pos{font-size:18px;text-align:center}.rkc-av svg{display:block;height:40px;width:auto}
+.rkc-nm{display:flex;flex-direction:column;min-width:0}.rkc-nm b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rkc-nm small{font-size:11px;opacity:.7;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rkc-bar{height:10px;border-radius:999px;background:rgba(255,255,255,.1);overflow:hidden}.rkc-bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#3FA34D,#FFD54A)}
+.rkc-d{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}.rkc-d b{font-size:17px}.rkc-d small{font-size:11px;opacity:.7}
+@media (max-width:760px){ .rkc{grid-template-columns:30px 32px minmax(0,1fr) 62px}.rkc-bar{grid-column:2 / 5;grid-row:2} .rkp-nm{font-size:12px} }
 </style>
 </head>
 <body>
@@ -4505,6 +4527,7 @@ function composeWorld(art) {
   const sc = art.width >= MAP_W ? 1 : MP;
   G.drawImage(art, 0, 0, art.width * sc, art.height * sc);
   mapaAcabamento(G);
+  if (bandeiraOn() && !mapaNovoOn()) mapaTrilha(G);
   drawRegionLabels(G);
   drawBoardNodes(G);
   return cv;
@@ -4532,8 +4555,95 @@ async function mapCachePut(key, cv) {
     const db = await mapDB(); db.transaction("arte", "readwrite").objectStore("arte").put({ key, blob }, "mapa");
   } catch {}
 }
+// ---------- mapa da bandeira do Brasil (arquivo 133): desenhado por código, com as árvores, o castelo e a tenda da Pipoya ----------
+const bandeiraOn = () => !!S.cfg?.map_meta?.bandeira;
+function bandeiraEstrela(g, x, y, r) {
+  g.beginPath();
+  for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .42 : r; g.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  g.closePath(); g.fill();
+}
+async function bandeiraArt() {
+  let obj = null; try { ({ obj } = await loadPipoImages()); } catch {}
+  applyMapMeta();
+  const m = S.cfg.map_meta, cv = document.createElement("canvas"); cv.width = MAP_W; cv.height = MAP_H;
+  const g = cv.getContext("2d"), rnd = mulberry(1889), U = m.w / 20;
+  const [L, T, R, B] = m.losango, [cx, cy, cr] = m.circulo;
+  const losango = () => { g.beginPath(); g.moveTo(L[0], L[1]); g.lineTo(T[0], T[1]); g.lineTo(R[0], R[1]); g.lineTo(B[0], B[1]); g.closePath(); };
+  const noLosango = (x, y) => Math.abs(x - cx) / (R[0] - cx) + Math.abs(y - cy) / (B[1] - cy) <= 1;
+  const noCirculo = (x, y) => (x - cx) ** 2 + (y - cy) ** 2 <= cr * cr;
+  // distância até a casa mais perto, em células de 32 px (para os enfeites não caírem no caminho)
+  const T32 = 32, CW = Math.ceil(MAP_W / T32), CH = Math.ceil(MAP_H / T32), perto = new Float32Array(CW * CH).fill(1e9);
+  for (const n of S.nodes) {
+    const x0 = Math.max(0, Math.floor((n.x - 200) / T32)), x1 = Math.min(CW - 1, Math.floor((n.x + 200) / T32));
+    const y0 = Math.max(0, Math.floor((n.y - 200) / T32)), y1 = Math.min(CH - 1, Math.floor((n.y + 200) / T32));
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) { const d = Math.hypot((x + .5) * T32 - n.x, (y + .5) * T32 - n.y), i = y * CW + x; if (d < perto[i]) perto[i] = d; }
+  }
+  // verde: campo com manchas de luz e tufos
+  const gv = g.createLinearGradient(0, 0, MAP_W, MAP_H); gv.addColorStop(0, "#23A04A"); gv.addColorStop(1, "#178A3C");
+  g.fillStyle = gv; g.fillRect(0, 0, MAP_W, MAP_H);
+  for (let i = 0; i < 260; i++) { const x = rnd() * MAP_W, y = rnd() * MAP_H, r = 40 + rnd() * 140; g.fillStyle = rnd() < .5 ? "rgba(255,255,255,.035)" : "rgba(0,40,10,.05)"; g.beginPath(); g.ellipse(x, y, r, r * .6, rnd() * 3, 0, Math.PI * 2); g.fill(); }
+  g.lineCap = "round";
+  for (let i = 0; i < 9000; i++) {
+    const x = rnd() * MAP_W, y = rnd() * MAP_H; if (noLosango(x, y)) continue;
+    g.strokeStyle = rnd() < .5 ? "rgba(160,230,120,.45)" : "rgba(10,80,30,.45)"; g.lineWidth = 1.6;
+    g.beginPath(); g.moveTo(x, y); g.lineTo(x - 2 + rnd() * 4, y - 5 - rnd() * 5); g.stroke();
+  }
+  for (let i = 0; i < 700; i++) { const x = rnd() * MAP_W, y = rnd() * MAP_H; if (noLosango(x, y) || perto[Math.floor(y / T32) * CW + Math.floor(x / T32)] < 50) continue; g.fillStyle = ["#FFF6C8", "#FFD54A", "#F4F4F4", "#FF9FB8"][Math.floor(rnd() * 4)]; g.beginPath(); g.arc(x, y, 2.4, 0, Math.PI * 2); g.fill(); }
+  // losango amarelo, com borda e textura de areia
+  g.save(); g.shadowColor = "rgba(0,30,10,.45)"; g.shadowBlur = 26; g.shadowOffsetY = 8;
+  const gy = g.createLinearGradient(L[0], T[1], R[0], B[1]); gy.addColorStop(0, "#FFE33D"); gy.addColorStop(1, "#F2C40F");
+  losango(); g.fillStyle = gy; g.fill(); g.restore();
+  g.save(); losango(); g.clip();
+  for (let i = 0; i < 5000; i++) { const x = L[0] + rnd() * (R[0] - L[0]), y = T[1] + rnd() * (B[1] - T[1]); g.fillStyle = rnd() < .5 ? "rgba(255,255,255,.22)" : "rgba(170,120,0,.16)"; g.fillRect(x, y, 2, 2); }
+  for (let i = 0; i < 40; i++) { const x = L[0] + rnd() * (R[0] - L[0]), y = T[1] + rnd() * (B[1] - T[1]), r = 60 + rnd() * 160; g.fillStyle = "rgba(255,255,255,.05)"; g.beginPath(); g.ellipse(x, y, r, r * .5, 0, 0, Math.PI * 2); g.fill(); }
+  g.restore();
+  losango(); g.lineWidth = 10; g.strokeStyle = "#D9A90A"; g.stroke(); g.lineWidth = 3; g.strokeStyle = "rgba(255,255,255,.6)"; g.stroke();
+  // círculo azul: céu com estrelas e a faixa branca "ORDEM E PROGRESSO"
+  g.save(); g.shadowColor = "rgba(0,0,0,.35)"; g.shadowBlur = 22; g.shadowOffsetY = 6;
+  const gb = g.createRadialGradient(cx - cr * .25, cy - cr * .3, cr * .1, cx, cy, cr); gb.addColorStop(0, "#2C57B8"); gb.addColorStop(1, "#0E2A70");
+  g.fillStyle = gb; g.beginPath(); g.arc(cx, cy, cr, 0, Math.PI * 2); g.fill(); g.restore();
+  g.save(); g.beginPath(); g.arc(cx, cy, cr, 0, Math.PI * 2); g.clip();
+  const fx = cx - 2 * U, fy = cy + 8.4 * U, r0 = 8 * U, r1 = 8.5 * U;
+  g.fillStyle = "#FFFFFF"; g.beginPath(); g.arc(fx, fy, r1, 0, Math.PI * 2); g.arc(fx, fy, r0, 0, Math.PI * 2, true); g.fill("evenodd");
+  for (let i = 0; i < 30; i++) {   // estrelas fora da faixa
+    let x, y, k = 0; do { const a = rnd() * Math.PI * 2, rr = Math.sqrt(rnd()) * cr * .92; x = cx + Math.cos(a) * rr; y = cy + Math.sin(a) * rr; k++; } while (k < 30 && Math.abs(Math.hypot(x - fx, y - fy) - (r0 + r1) / 2) < U * .55);
+    g.fillStyle = "rgba(255,255,255,.95)"; bandeiraEstrela(g, x, y, 7 + rnd() * 9);
+  }
+  const txt = "ORDEM E PROGRESSO", fs = Math.round(U * .3), rm = (r0 + r1) / 2;
+  g.font = `900 ${fs}px Inter, Arial, sans-serif`; g.fillStyle = "#178A3C"; g.textAlign = "center"; g.textBaseline = "middle";
+  const larg = [...txt].map(ch => g.measureText(ch).width + fs * .08), tot = larg.reduce((a, b) => a + b, 0);
+  const meio = Math.atan2(cy - fy, cx - fx) + .045; let ang = meio - tot / rm / 2;
+  for (let i = 0; i < txt.length; i++) {
+    const a = ang + larg[i] / rm / 2; g.save(); g.translate(fx + Math.cos(a) * rm, fy + Math.sin(a) * rm); g.rotate(a + Math.PI / 2); g.fillText(txt[i], 0, 0); g.restore(); ang += larg[i] / rm;
+  }
+  g.restore();
+  g.lineWidth = 6; g.strokeStyle = "rgba(255,255,255,.55)"; g.beginPath(); g.arc(cx, cy, cr - 3, 0, Math.PI * 2); g.stroke();
+  // árvores e arbustos no verde, longe do caminho (Pipoya); castelo na chegada e tenda na largada
+  if (obj) {
+    const sp = [], put = (key, x, y, s = 1) => { const [c, r, w, h] = PIPO_OBJ[key]; sp.push({ key, c, r, w, h, x, y, s, b: y + h * 32 * s }); };
+    for (let y = 1; y < CH - 1; y++) for (let x = 1; x < CW - 1; x++) {
+      const px = (x + .5) * T32, py = (y + .5) * T32, d = perto[y * CW + x];
+      if (d < 85 || noLosango(px, py - 20) || noLosango(px, py + 20)) continue;
+      const borda = x < 3 || y < 3 || x > CW - 4 || y > CH - 4, p = borda ? .55 : .1;
+      if (rnd() > p) continue;
+      put(rnd() < .55 ? "arvore" : rnd() < .5 ? "arvores" : "arbusto", x * T32 + (rnd() - .5) * 10, y * T32 + (rnd() - .5) * 8);
+    }
+    for (let i = 0; i < 70; i++) { const x = L[0] + rnd() * (R[0] - L[0]), y = T[1] + rnd() * (B[1] - T[1]); if (!noLosango(x, y) || noCirculo(x, y) || perto[Math.floor(y / T32) * CW + Math.floor(x / T32)] < 70) continue; put(rnd() < .6 ? "pedra" : "redemoinho_areia", x - 16, y - 16); }
+    const castle = S.nodes.find(n => n.kind === "castelo"), start = S.nodes.find(n => n.kind === "inicio");
+    if (castle) put("castelo_grande", castle.x - 96, castle.y - 186, 2);
+    if (start) put("tenda", start.x + 26, start.y - 40);
+    sp.sort((a, b) => a.b - b.b);
+    g.imageSmoothingEnabled = false;
+    for (const o of sp) {
+      g.fillStyle = "rgba(0,0,0,.18)"; g.beginPath(); g.ellipse(o.x + o.w * 16 * o.s, o.b - 3, o.w * 12 * o.s, 5 * o.s, 0, 0, Math.PI * 2); g.fill();
+      g.drawImage(obj, o.c * 32, o.r * 32, o.w * 32, o.h * 32, Math.round(o.x), Math.round(o.y), o.w * 32 * o.s, o.h * 32 * o.s);
+    }
+  }
+  return cv;
+}
 async function buildWorld() {
   applyMapMeta();
+  if (bandeiraOn()) { try { return composeWorld(await bandeiraArt()); } catch (e) { console.warn("mapa da bandeira falhou", e); } }
   // mapa com os tiles da Pipoya; se as imagens falharem, volta para o cenário desenhado por código
   try { return composeWorld(await buildTileArt()); } catch (e) { console.warn("mapa com tiles falhou", e); }
   const key = mapArtKey();
@@ -4577,6 +4687,15 @@ function drawRegionLabels(g) {
   S.nodes.filter(n => n.branch !== "tronco").forEach(n => (byRegion[n.region] ||= []).push(n));
   for (const [reg, list] of Object.entries(byRegion)) {
     const xs = list.map(n => n.x), ys = list.map(n => n.y), safe = list[0].branch === "seguro";
+    if (bandeiraOn()) {   // arquivo 133: a segura no meio da curva; a arriscada um pouco para fora da segura
+      const mx = xs.reduce((a, b) => a + b, 0) / xs.length, my = ys.reduce((a, b) => a + b, 0) / ys.length;
+      let lx2 = mx, ly2 = my;
+      if (!safe) { const sx = S.nodes.find(n => n.next_b === list[0].id), alt = sx && S.nodeById[sx.next_a]; let ax = mx, ay = my;
+        if (alt) { const outra = byRegion[alt.region] || []; ax = outra.reduce((a, n) => a + n.x, 0) / (outra.length || 1); ay = outra.reduce((a, n) => a + n.y, 0) / (outra.length || 1); }
+        const d = Math.hypot(mx - ax, my - ay) || 1; lx2 = mx + (mx - ax) / d * 62; ly2 = my + (my - ay) / d * 62; }
+      mapRibbon(g, reg, lx2, ly2, 14, safe ? "caminho seguro" : "caminho arriscado", safe ? "#2E7D4A" : "#A8323E");
+      continue;
+    }
     const lx = safe ? (Math.min(...xs) < 400 ? Math.min(...xs) + 120 : Math.max(...xs) - 120) : (Math.min(...xs) + Math.max(...xs)) / 2 + (Math.min(...xs) < 400 ? 110 : -110);
     mapRibbon(g, reg, lx, (Math.min(...ys) + Math.max(...ys)) / 2, 14, safe ? "caminho seguro" : "caminho arriscado", safe ? "#2E7D4A" : "#A8323E");
   }
@@ -5415,7 +5534,7 @@ function ensureGameShell() {
       <div id="hud-cam"></div>
       <div id="hud-news"></div>
       ${HX_SHELL}
-      <button class="help-badge" data-act="go" data-v="caixa" title="Caixa da Obra: ajude o jogo com PIX">💛 Ajude o jogo</button>
+      ${pixOn() ? `<button class="help-badge" data-act="go" data-v="caixa" title="Caixa da Obra: ajude o jogo com PIX">💛 Ajude o jogo</button>` : ""}
       <button class="m-eu" data-act="center" aria-label="Ir até o meu personagem">Eu</button>
       <div id="menu-back" data-act="menu-close"></div>
     </div>
@@ -5517,10 +5636,10 @@ function renderHUD() {
   $("#hud-menu").innerHTML = menuHTML();
   if (keepSearch) { const mq = $("#menu-q"); if (mq) { mq.value = keepSearch.v; mq.focus(); try { mq.setSelectionRange(keepSearch.a, keepSearch.b); } catch {} } }
   $("#hud-caixa").innerHTML = caixaCard();
-  sacDock(); pkDock(); raceDock(); $("#hud-news").innerHTML = avBell(false) + mailAlert() + huntAlert() + rocketAlert() + rocketVilaAlert() + quizAlert() + sacAlert() + newsAlert() + leagueAlert() + arenaAlert(); $("#sec-caixa").classList.toggle("hidden", !$("#hud-caixa").innerHTML.trim());
+  sacDock(); pkDock(); raceDock(); $("#hud-news").innerHTML = avBell(false) + hudAlertas(); $("#sec-caixa").classList.toggle("hidden", !$("#hud-caixa").innerHTML.trim());
   $("#hud-presence").innerHTML = presenceHUD();
   $("#sec-presence").classList.toggle("hidden", !S.presence);
-  $("#hud-player").insertAdjacentHTML("beforeend", `<button class="m-coin-chip" data-act="go" data-v="extrato" title="Extrato de moedas">${coinSVG()}${(me.coins ?? 0).toLocaleString("pt-BR")}</button>` + presenceChip() + avBell(true) + `<button class="help-chip" data-act="go" data-v="caixa" aria-label="Ajude o jogo">💛</button>`);
+  $("#hud-player").insertAdjacentHTML("beforeend", `<button class="m-coin-chip" data-act="go" data-v="extrato" title="Extrato de moedas">${coinSVG()}${(me.coins ?? 0).toLocaleString("pt-BR")}</button>` + presenceChip() + avBell(true) + (pixOn() ? `<button class="help-chip" data-act="go" data-v="caixa" aria-label="Ajude o jogo">💛</button>` : ""));
   const sb2 = $("#snd-btn"); if (sb2) { sb2.textContent = S.sound ? "🔊" : "🔇"; sb2.title = sb2.ariaLabel = S.sound ? "Desligar o som" : "Ligar o som"; sb2.ariaPressed = String(S.sound); }
   const tg = $("#dock-toggle");
   if (tg) { tg.textContent = S.dockMin ? "»" : "«"; tg.title = tg.ariaLabel = S.dockMin ? "Abrir painel" : "Recolher painel"; }
@@ -5530,6 +5649,14 @@ function renderHUD() {
   hxRender();
   $("#hud-cam").innerHTML = `<button class="cam-btn" data-act="zoom" data-v="-1" title="Afastar" aria-label="Afastar">−</button><button class="cam-btn" data-act="zoom" data-v="1" title="Aproximar" aria-label="Aproximar">+</button><button class="cam-btn wide" data-act="center" title="Centralizar no meu herói">📍 Eu</button><button class="cam-btn wide" data-act="fit" title="Ver o mapa inteiro">🗺️ Tudo</button>`;
   W.dirty = true;
+}
+// avisos em cima do mapa: com a tela limpa (arquivo 133), só os N mais importantes; o resto fica no sino 🔔
+function hudAlertas() {
+  const fs = [quizAlert, huntAlert, rocketVilaAlert, rocketAlert, mailAlert, leagueAlert, sacAlert, newsAlert, arenaAlert];
+  if (!telaLimpaOn()) return fs.map(f => f()).join("");
+  const max = Math.max(0, +simplesCfg().avisos_mapa || 0), out = [];
+  for (const f of fs) { if (out.length >= max) break; let h = ""; try { h = f(); } catch {} if (h) out.push(h); }
+  return out.join("");
 }
 function hudBanner() {
   if (S.trapMode) return `<div class="hud-card banner danger-banner"><span>Toque numa casa para armar a armadilha (${S.cfg.trap_price} moedas).</span><button class="btn ghost small" data-act="trapcancel">Cancelar</button></div>`;
@@ -5721,7 +5848,7 @@ function renderWindow() {
   const prevNav = root.querySelector(".win-tabs"), keepNav = prevNav ? prevNav.scrollTop : 0;
   const ORDER = ["desafio", "ranking", "liga", "duelos", "pokedex", "equipe", "treino", "centro", "creche", "leilao", "trocas", "extrato", "batalhas", "rocket", "arena", "guerras", "correio", "chat", "caixa", "loja", "pkloja", "mercado", "vila", "regras", "sac", "admin"];
   const pos = k => { const i = ORDER.indexOf(k); return i < 0 ? 99 : i; };
-  const okTab = k => (k !== "admin" || S.isAdmin) && k !== "batalha" && !(k === "treino" && S.cfg.treino?.on === false && !S.isAdmin);
+  const okTab = k => (k !== "admin" || S.isAdmin) && k !== "batalha" && !foraDoJogo(k) && !(k === "treino" && S.cfg.treino?.on === false && !S.isAdmin);
   const tabs = Object.entries(WINS).filter(([k]) => okTab(k)).sort((a, b) => pos(a[0]) - pos(b[0]));
   const [title, view] = WINS[S.win];
   const ae = document.activeElement, keepIn = ae?.id === "cheer-in" ? { v: ae.value, a: ae.selectionStart, b: ae.selectionEnd } : null;
@@ -6561,6 +6688,11 @@ function statusText(r, today) {
   return `jogando ${r.done}/4`;
 }
 function rkTabs() {
+  if (telaLimpaOn()) {   // arquivo 133: ranking mais simples, 3 abas grandes e o resto em "Mais"
+    const big = [["dia", "📅 Hoje"], ["temporada", "🏁 Corrida"], ["premios", "🏅 Prêmios"]], mais = [["semana", "Semana"], ["mes", "Mês"], ["geral", "Geral"], ["times", "Times"]];
+    return `<div class="tabs rk-tabs rk-big">${big.map(([k, t]) => `<button data-act="rk-period" data-v="${k}" aria-current="${S.rk.period === k}">${t}</button>`).join("")}</div>
+      <div class="rk-mais"><span>Mais:</span>${mais.map(([k, t]) => `<button data-act="rk-period" data-v="${k}" aria-current="${S.rk.period === k}">${t}</button>`).join("")}</div>`;
+  }
   const tabs = [["dia", "Dia"], ["semana", "Semana"], ["mes", "Mês"], ["geral", "Geral"], ["temporada", "Temporada"], ["premios", "🏅 Prêmios"], ["times", "Times"]];
   return `<div class="tabs rk-tabs">${tabs.map(([k, t]) => `<button data-act="rk-period" data-v="${k}" aria-current="${S.rk.period === k}">${t}</button>`).join("")}</div>`;
 }
@@ -6638,6 +6770,13 @@ function rkDayView() {
   }
   const pi = B.today ? presenceInfo() : null;
   const hint = !B.can_see ? `<p class="rk-hint">🔒 O ranking ${B.today ? "de hoje" : "deste dia"} (jogadas, respostas e números) só libera quando <b>todos os jogadores ativos</b> terminarem o dia${B.today ? "" : ", ou quando o prazo de recuperação passar"}. Por enquanto você vê quem já concluiu cada modo.${pi && shameLine(pi) ? `<br><span class="pres-shame">${shameLine(pi)}</span> <button class="btn ghost small" data-act="presence">Ver quem falta</button>` : ""}</p>` : "";
+  if (telaLimpaOn()) {
+    const pos = rkPositions(B), top = P.filter(p => p.played && pos[p.user_id] && pos[p.user_id] <= 3).sort((a, b) => pos[a.user_id] - pos[b.user_id])
+      .map(p => ({ r: p, pos: pos[p.user_id], act: "rk-open", big: B.can_see ? `${p.total} tentativas` : `${p.solved}/4`, small: `${p.solved}/4 acertos` }));
+    const regra = `<p class="rk-regra">Vence quem somar <b>menos tentativas</b> nos 4 modos (as ajudas não contam). Fecha à meia-noite: 1º +${S.cfg.round_bonus_steps?.[0] ?? 3} casas e ${S.cfg.round_bonus_coins?.[0] ?? 100} moedas, 2º +${S.cfg.round_bonus_steps?.[1] ?? 2} casas, 3º +${S.cfg.round_bonus_steps?.[2] ?? 1} casa.</p>`;
+    return `${nav}${hint}${B.can_see ? rkPodio(top) : ""}<section class="rk-main rk-board rk-simples">${regra}${rkHead()}<div class="rk-list">${P.map(r => rkRow(B, r)).join("")}</div>
+      <p class="rk-legend">Toque num jogador para ver a jogada dele ao lado da sua.</p></section>${B.today ? betBox() : ""}`;
+  }
   return `${nav}<div class="rk-grid"><section class="rk-main rk-board">${vbar}${hint}${main}
     <p class="rk-legend">C = Clássico, Ca = Cartão, D = Descrição, S = Silhueta. O número é a quantidade de palpites; <sup>+1</sup> indica ajudas. Toque num jogador para comparar a jogada dele com a sua.</p>
   </section><aside class="rk-side">${rkMineCard(B)}${rkBestCard(B)}${rkXray(B)}${B.today ? betBox() : ""}${rkRulesCard()}</aside></div>`;
@@ -6647,6 +6786,14 @@ function rkPositions(B) {
   const pos = {}; let i = 0;
   for (const p of B.players || []) { if (!p.played) continue; i++; pos[p.user_id] = p.rank || (B.can_see ? i : null); }
   return pos;
+}
+// pódio dos 3 primeiros (arquivo 133): [{ r: jogador (para o boneco), pos, big, small }]
+function rkPodio(L) {
+  if (!L.length) return "";
+  const ord = [L[1], L[0], L[2]].filter(Boolean), me = S.session.user.id;
+  return `<div class="rk-podio">${ord.map(x => `<button class="rkp p${x.pos} ${x.r.user_id === me ? "me" : ""}" data-act="${x.act || "rk-mapa"}" data-v="${x.r.user_id}" title="${esc(x.r.name)}">
+    <span class="rkp-av">${avatarSVG(x.r, x.pos === 1 ? 2.6 : 2.2)}</span><span class="rkp-md">${["🥇", "🥈", "🥉"][x.pos - 1]}</span>
+    <b class="rkp-nm">${esc(x.r.name)}${x.r.user_id === me ? " (você)" : ""}</b><span class="rkp-big">${x.big}</span>${x.small ? `<small>${x.small}</small>` : ""}<i class="rkp-base">${x.pos}º</i></button>`).join("")}</div>`;
 }
 function rkHead() {
   return `<div class="rk-row rk-headrow" aria-hidden="true"><div class="rk-line"><span class="rk-pos">Posição</span><span class="rk-who">Jogador</span><span class="mcs">Modos</span><span class="rk-num">Acertos</span><span class="rk-num">Tentativas</span><span class="rk-chev"></span></div></div>`;
@@ -6844,6 +6991,17 @@ function rkPeriodView() {
 }
 function rkSeasonView() {
   const rows = [...S.chars].sort((a, b) => (a.arrived_rank ?? 999) - (b.arrived_rank ?? 999) || (S.nodeById[a.node]?.dist ?? 0) - (S.nodeById[b.node]?.dist ?? 0));
+  if (telaLimpaOn()) {   // arquivo 133: a corrida da temporada fácil de ver
+    const total = Math.max(1, S.nodeById[0]?.dist ?? Math.max(...S.nodes.map(n => n.dist || 0))), falta = r => r.arrived_rank ? 0 : (S.nodeById[r.node]?.dist ?? total);
+    const lead = falta(rows[0] || {}), me = S.session.user.id;
+    const txt = r => r.arrived_rank ? `🏰 Castelo (${r.arrived_rank}º)` : `faltam ${falta(r)} casas`;
+    const top = rows.slice(0, 3).map((r, i) => ({ r, pos: i + 1, big: txt(r), small: i && !r.arrived_rank ? `−${falta(r) - lead} do 1º` : "" }));
+    return `${rkPodio(top)}<div class="rk-corrida">${rows.map((r, i) => { const pct = Math.round((1 - falta(r) / total) * 100);
+      return `<button class="rkc ${r.user_id === me ? "me" : ""}" data-act="rk-mapa" data-v="${r.user_id}" title="Ver ${esc(r.name)} no mapa">
+        <span class="rkc-pos">${medal(i + 1)}</span><span class="rkc-av">${avatarSVG(r, 1.6)}</span><span class="rkc-nm"><b>${esc(r.name)}${r.user_id === me ? " <small>(você)</small>" : ""}</b><small>${r.arrived_rank ? "chegou ao Castelo" : `casa nº ${r.node} · ${esc(S.nodeById[r.node]?.region || "")}`}</small></span>
+        <span class="rkc-bar"><i style="width:${Math.max(2, pct)}%"></i></span><span class="rkc-d"><b>${r.arrived_rank ? "🏰" : falta(r)}</b><small>${r.arrived_rank ? "chegou" : i ? (falta(r) - lead ? `−${falta(r) - lead} do 1º` : "empatado") : "faltam"}</small></span></button>`; }).join("")}</div>
+      ${seasonBlock()}`;
+  }
   return `${seasonBlock()}<div class="table-scroll"><table class="list rk-table rk-plain"><thead><tr><th>#</th><th>Aventureiro</th><th>Onde está</th><th>Faltam</th><th>Nível</th><th>Moedas</th></tr></thead><tbody>
     ${rows.map((r, i) => `<tr class="${r.user_id === S.session.user.id ? "rk-me" : ""}"><td class="rk-pos">${medal(i + 1)}</td><td><div class="who">${avatarSVG(r, 2)}<span>${displayName(r)}</span></div></td>
       <td>${r.arrived_rank ? `Castelo (${r.arrived_rank}º)` : `Casa nº ${r.node} · ${esc(S.nodeById[r.node]?.region || "")}`}</td><td class="num">${r.arrived_rank ? "–" : S.nodeById[r.node]?.dist}</td><td class="num">${r.level}</td><td class="num">${r.coins}</td></tr>`).join("")}</tbody></table></div>`;
@@ -7521,8 +7679,9 @@ function LIB() {
     { id: "rodada", ic: "🏅", t: "Rodada e ranking", h: `<p>Todo dia é uma disputa: vence quem somar <b>menos tentativas</b> nos 4 modos. As ajudas (Dica e Tente outra vez) <b>não contam</b>, e um modo não acertado conta ${libN(c.unsolved_rank_attempts, 10)}.</p>
       <p>A rodada fecha à meia-noite (horário de Brasília). Prêmios: 1º +${rs[0]} casas e ${rc[0]} moedas; 2º +${rs[1]} casas e ${rc[1]} moedas; 3º +${rs[2]} casa.</p>
       <p><b>Sem spoiler:</b> os palpites e números dos outros só aparecem quando você e todos os jogadores ativos já jogaram o dia. Antes disso, só aparece quem já jogou.</p>
+      <p><b>Onde ver:</b> no menu, <b>🏆 Ranking</b>. A aba <b>📅 Hoje</b> mostra o pódio do dia e a lista de todos (toque num jogador para comparar a jogada dele com a sua); <b>🏁 Corrida</b> mostra quem está mais perto do Castelo, com uma barra de quanto cada um já andou; <b>🏅 Prêmios</b> mostra os campeões da temporada. Semana, mês, geral e times ficam em "Mais".</p>
       <p><b>Destaques:</b> o 1º do mapa é <b>O Brabo</b> (e o Procurado: vencê-lo rende recompensa, mas só o melhor da última rodada pode enfrentá-lo). O último de ontem é o <b>Snorlax da Rodada</b>: recebe menos salário e acorda com a vila enlameada. Toque num jogador para ver os títulos dele.</p>` },
-    { id: "mapa", ic: "🗺️", t: "Tabuleiro e casas", h: `<p>O tabuleiro tem bifurcações. O caminho <b>seguro</b> é mais longo, com baús e Dias de Pagamento; o <b>arriscado</b> é mais curto, mas cheio de lamaçais. Quando uma bifurcação está perto, você pode escolher o caminho no aviso ou <b>clicando direto nas placas da bifurcação no mapa</b>.</p>
+    { id: "mapa", ic: "🗺️", t: "Tabuleiro e casas", h: `${bandeiraOn() ? `<p>🇧🇷 <b>O mapa é a bandeira do Brasil:</b> você começa no canto do verde, dá a volta no retângulo, entra no losango amarelo e termina no <b>Castelo</b>, no meio do círculo azul.</p>` : ""}<p>O tabuleiro tem bifurcações. O caminho <b>seguro</b> é mais longo, com baús e Dias de Pagamento; o <b>arriscado</b> é mais curto, mas cheio de lamaçais. Quando uma bifurcação está perto, você pode escolher o caminho no aviso ou <b>clicando direto nas placas da bifurcação no mapa</b>.</p>
       <p><b>Como navegar e planejar:</b> arraste o mapa com suavidade, use a rodinha/pinça ou dê <b>dois toques</b> num espaço livre para aproximar. Antes de andar no dia, o mapa acende no chão as casas já garantidas pelos seus acertos e a faixa extra da roleta. Ao tocar numa casa ou num jogador, abre um cartão ali perto mostrando também <b>a quantas casas está de você</b>. Na hora de andar, seu herói salta de casa em casa revelando os efeitos pelo caminho (com o botão <b>⏭️ Pular</b> no alto, se estiver com pressa) e mostra o resumo ao chegar.</p>
       <p><b>Casas especiais</b> (toque numa casa do mapa para ver o que ela faz):</p><ul class="lib-kinds">${kinds.map(([, k]) => `<li><i style="background:${k.cor}"></i><b>${k.nome}</b>: ${esc(k.desc)}</li>`).join("")}</ul>
       <p><b>Encontro:</b> parar na mesma casa de outro jogador gera um duelo rápido: quem perde entrega moedas e volta casas.</p>
@@ -7635,7 +7794,7 @@ function LIB() {
   ];
 }
 function viewLibrary() {
-  const all = LIB(), q = norm(S.libQ || "");
+  const all = LIB().filter(t => !foraDoJogo(t.id)).map(t => t.id === "lojas" && !pixOn() ? { ...t, t: "Lojas e ajuda", h: t.h.replace(/<p><b>Caixa da Obra[\s\S]*?<\/p>\s*/, "") } : t), q = norm(S.libQ || "");
   const txt = t => norm((t.t + " " + t.h).replace(/<[^>]+>/g, " "));
   const list = q ? all.filter(t => txt(t).includes(q)) : all;
   const cur = list.find(t => t.id === S.libT) || list[0];
@@ -7666,7 +7825,7 @@ function CFG_FIELDS() {
       ...(S.cfg.battle_bet_max != null ? [["battle_bet_min", "Batalha Pokémon: aposta mínima"], ["battle_bet_max", "Batalha Pokémon: aposta máxima"]] : [])];
 }
 function viewAdmin() {
-  const tabs = [["jogadores", "Jogadores"], ["caixa", "Caixa da Obra"], ["presentes", "Presentes"], ["quiz", "Quiz"], ["cacada", "Caçada"], ["pix", "Loja e PIX"], ["convites", "Convites"], ["pokedex", "Pokédex"], ["regras", "Regras"], ["ajustes", "Ajustes do jogo"], ["treino", "Grama de Treino"], ["temporada", "Temporada"], ["uso", "Uso do jogo"], ["auditoria", "Auditoria"]];
+  const tabs = [["jogadores", "Jogadores"], ...(pixOn() ? [["caixa", "Caixa da Obra"]] : []), ["presentes", "Presentes"], ["quiz", "Quiz"], ["cacada", "Caçada"], ["pix", "Loja e PIX"], ["convites", "Convites"], ["pokedex", "Pokédex"], ["regras", "Regras"], ["ajustes", "Ajustes do jogo"], ["treino", "Grama de Treino"], ["temporada", "Temporada"], ["uso", "Uso do jogo"], ["auditoria", "Auditoria"]];
   const A = S.admin; let body = `<p class="muted">Carregando…</p>`;
   if (S.adminTab === "jogadores" && A.players) {
     body = `<div class="table-scroll"><table class="list"><thead><tr><th>Usuário</th><th>E-mail</th><th>Personagem</th><th>Nv</th><th>Moedas</th><th>Casa</th><th>Faltam</th><th>Situação</th><th></th></tr></thead><tbody>
@@ -7902,6 +8061,7 @@ const ACTIONS = {
   go: async v => {
     S.trapMode = false; S.tip = null; $("#game")?.classList.remove("menu-open");
     if (v === "mapa") { S.win = null; return render(); }
+    if (foraDoJogo(v)) { S.win = null; render(); return toast(v === "cartas" ? "As Cartas saíram do jogo para deixá-lo mais simples." : "A parte de PIX e o Caixa da Obra saíram do jogo."); }
     if (["pokedex", "equipe", "pkloja", "batalhas"].includes(v)) return pkOpenWin(v);
     if (v === "correio") return mailOpen();
     if (v === "treino" && S.cfg.treino?.on === false && !S.isAdmin) return rpgOpen();   // arquivo 97: a Grama fechou, o treino é na Aventura
@@ -8231,8 +8391,8 @@ function pixModal() {
   });
 }
 async function welcomeFlow() {
-  await Promise.all([loadCaixa(), loadPosts()]); subscribeCaixa(); subscribePosts(); renderHUD();
-  await donationThanks();
+  await Promise.all([pixOn() ? loadCaixa() : null, loadPosts()]); if (pixOn()) subscribeCaixa(); subscribePosts(); renderHUD();
+  if (pixOn()) await donationThanks();
   await giftPopup(); await loadMail(true); loadTreino().then(() => renderHUD()).catch(() => {}); loadCreche().then(() => renderHUD()).catch(() => {}); loadLeilao().then(() => renderHUD()).catch(() => {}); avCheck(); renderHUD();
   await loadQuiz(); await quizPopup(false);
   await loadRocket(); subscribeRocket(); await rocketPopup(); renderHUD();
@@ -8240,7 +8400,7 @@ async function welcomeFlow() {
   await loadSac().catch(e => console.warn(e)); subscribeSac(); renderHUD();
   if (S.openAfter) { const w = S.openAfter; S.openAfter = null; try { history.replaceState(null, "", location.pathname); } catch {} if (w === "quiz") ACTIONS["quiz-open"](); else ACTIONS.go(w); }
   await postsPopup();
-  await contribPopup();
+  if (pixOn()) await contribPopup();
   await showJornal(false);
   subscribeBattles();
   await pkAfterMove(true);
@@ -8347,7 +8507,7 @@ function menuHTML() {
     <div class="menu-play-row">${T && !T.spin ? `<button class="btn spin-btn" data-act="spin">Girar a roleta</button>` : ""}${T && !T.moved ? `<button class="btn ghost" data-act="move">Andar no mapa</button>` : ""}</div>
     ${caixaCard()}</div>`;
   const B = menuBadges(), comp = telasCompactasOn(), q = comp ? norm(S.menuQ || "") : "";
-  const item = k => B[k] === null || B[k] === undefined ? null : [k === "presence" ? "presence" : "go", k === "presence" ? "" : k, MENU[k][1], MENU[k][0], B[k], k];
+  const item = k => B[k] === null || B[k] === undefined || foraDoJogo(k) ? null : [k === "presence" ? "presence" : "go", k === "presence" ? "" : k, MENU[k][1], MENU[k][0], B[k], k];
   const byName = list => list.map(item).filter(Boolean).sort((a, b) => a[2].localeCompare(b[2], "pt-BR"));
   const groups = MENU_GROUPS.map(([gk, gn, keys]) => [gk, gn, byName(keys)]).filter(g => g[2].length);
   const closed = menuClosed();
@@ -8370,6 +8530,14 @@ function menuHTML() {
     + `<button class="menu-btn menu-out" data-act="logout" title="Sair"><span class="me" aria-hidden="true">🚪</span><span>Sair</span></button>`;
 }
 // símbolo e nome de cada janela (menu, atalhos e abas das janelas usam os mesmos)
+// Jogo mais simples (arquivo 133, pedido do dono em 10/12/2026): Cartas e PIX/Caixa da Obra saem do jogo,
+// a tela do mapa mostra só o sino e o aviso mais importante, e o Ranking fica numa tela só.
+// Tudo volta em Administração → Ajustes do jogo (🧹 Jogo simples: "pix"; 🃏 Cartas: "on").
+const simplesCfg = () => ({ on: true, pix: false, avisos_mapa: 1, ...(S.cfg?.simples || {}) });
+const telaLimpaOn = () => simplesCfg().on !== false;
+const pixOn = () => simplesCfg().pix === true;
+const cartasOn = () => S.cfg?.cartas?.on !== false;
+const foraDoJogo = k => (k === "cartas" && !cartasOn()) || ((k === "caixa" || k === "pix") && !pixOn());
 const MENU = {
   desafio: ["🎯", "Desafio do dia"], pokedex: ["📕", "Pokédex & Coleção"], equipe: ["🐾", "Minha equipe"], treino: ["🌿", "Grama de Treino"],
   centro: ["🏥", "Centro Pokémon"], creche: ["🏡", "Creche Pokémon"], leilao: ["🔨", "Leilão de Pokémon"], trocas: ["🔁", "Trocas de Pokémon"], extrato: ["💰", "Extrato de moedas"], batalhas: ["⚔️", "Batalhas Pokémon"], arena: ["🏟️", "Arena Pokémon"], rocket: ["🚀", "Equipe Rocket"],
@@ -10483,6 +10651,7 @@ function caixaMeta() {
 }
 // cartão fixo (painel do computador e topo do menu do celular)
 function caixaCard() {
+  if (!pixOn()) return "";
   if (S.caixa.missing || !S.caixa.loaded) return "";
   const last = S.caixa.rows[0];
   return `<button class="cx-card" data-act="go" data-v="caixa">
@@ -11219,9 +11388,10 @@ function grEndHTML(b) {
 // montado sozinho, e salva pelo admin_set_config de sempre (Auditoria). Sistema novo: ponha o *_cfg() dele no
 // admin_cfg_efetiva e os nomes em AJ_LABELS. "Grama de Treino": tempo extra para um jogador hoje + os números da Grama.
 // =================================================================
-const AJ_GROUPS = [["guerra", "⚔️ Guerra: vilas sem Quartel e esquadrões"], ["rocket_vila", "🚨 Ataque surpresa da Rocket às vilas"], ["rocket_bases", "🚀 Bases da Equipe Rocket"], ["extrato", "💰 Extrato de moedas"], ["ia", "🤖 Ataques dos Pokémon do jogo"], ["troca", "🔁 Trocas de Pokémon"], ["vale", "🥋 Vale do Treino"], ["fazenda", "🍓 Fazenda de Frutas"], ["exp", "⛏️ Expedições"], ["mega", "💀 Mega Expedição (em grupo)"], ["gen2_listas", "🌟 2ª geração: listas"], ["equip", "🛡️ Equipamentos"], ["herois", "🛡️ Heróis"], ["pausa", "⏸️ Pausar o jogo"], ["liga", "🏆 Liga Pokémon"], ["temporada", "🏁 Temporada nova"], ["desafio", "🎯 Desafio do dia"], ["creche", "🏡 Creche Pokémon"], ["teto", "📏 Teto de nível nas batalhas"], ["vila_bonus", "🏰 Bônus da vila no jogo"], ["tm_nivel", "📀 Nível mínimo das TMs"], ["quiz_auto", "❓ Quiz automático"], ["cartas", "🃏 Cartas Pokegames"], ["pokebound", "💥 PokeBound"], ["visual", "🖥️ Visual novo (computador)"], ["rpg", "🧭 Aventura (RPG)"], ["boas_vindas", "🎁 Boas-vindas (inicial e pacote)"], ["leilao", "🔨 Leilão de Pokémon"], ["treino", "🌿 Grama de Treino e Centro Pokémon"], ["pk", "🐾 Pokémon (encontros, captura, XP, batalhas)"], ["casas", "🗺️ Casas do mapa (mina, desafio, ladrão, fonte, treinador)"],
+const AJ_GROUPS = [["simples", "🧹 Jogo simples (PIX, tela limpa)"], ["guerra", "⚔️ Guerra: vilas sem Quartel e esquadrões"], ["rocket_vila", "🚨 Ataque surpresa da Rocket às vilas"], ["rocket_bases", "🚀 Bases da Equipe Rocket"], ["extrato", "💰 Extrato de moedas"], ["ia", "🤖 Ataques dos Pokémon do jogo"], ["troca", "🔁 Trocas de Pokémon"], ["vale", "🥋 Vale do Treino"], ["fazenda", "🍓 Fazenda de Frutas"], ["exp", "⛏️ Expedições"], ["mega", "💀 Mega Expedição (em grupo)"], ["gen2_listas", "🌟 2ª geração: listas"], ["equip", "🛡️ Equipamentos"], ["herois", "🛡️ Heróis"], ["pausa", "⏸️ Pausar o jogo"], ["liga", "🏆 Liga Pokémon"], ["temporada", "🏁 Temporada nova"], ["desafio", "🎯 Desafio do dia"], ["creche", "🏡 Creche Pokémon"], ["teto", "📏 Teto de nível nas batalhas"], ["vila_bonus", "🏰 Bônus da vila no jogo"], ["tm_nivel", "📀 Nível mínimo das TMs"], ["quiz_auto", "❓ Quiz automático"], ["cartas", "🃏 Cartas Pokegames"], ["pokebound", "💥 PokeBound"], ["visual", "🖥️ Visual novo (computador)"], ["rpg", "🧭 Aventura (RPG)"], ["boas_vindas", "🎁 Boas-vindas (inicial e pacote)"], ["leilao", "🔨 Leilão de Pokémon"], ["treino", "🌿 Grama de Treino e Centro Pokémon"], ["pk", "🐾 Pokémon (encontros, captura, XP, batalhas)"], ["casas", "🗺️ Casas do mapa (mina, desafio, ladrão, fonte, treinador)"],
   ["itens", "🎒 Itens, TMs e HMs"], ["rocket", "🚀 Equipe Rocket"], ["war", "🏰 Vila e Guerras"]];
 const AJ_LABELS = {
+  simples: { on: "Tela limpa (só o sino e os avisos mais importantes no mapa; ranking simples)", pix: "Mostrar PIX, Caixa da Obra e o selo Ajude o jogo", avisos_mapa: "Quantos avisos aparecem em cima do mapa" },
   guerra: { sem_quartel_on: "Vilas sem Quartel podem ser atacadas", sem_quartel_semana: "Ataques por semana numa vila sem Quartel", defesa_pct: "Defesa vitoriosa: % das moedas do atacante para o defensor",
     defesa_max: "Defesa vitoriosa: no máximo (moedas)", volta_horas: "Horas até quem saiu de um esquadrão poder voltar" },
   rocket_vila: { on: "Ataques surpresa da Rocket às vilas ligados", por_semana: "Ataques por semana (fora dos dias de invasão)", hora: "Hora em que o aviso sai", aviso_horas: "Horas de antecedência do aviso",
@@ -11829,7 +11999,7 @@ async function avCheck() {
       else if (nm.length) { sfx("moeda"); toast(`🤝 Novo no Mercado: ${charName(nm[0].seller_id)} ${nm[0].price ? "vende" : "troca"} ${itemLabel(nm[0].item_kind, nm[0].item_id, nm[0].qty)}.`); }
     }
   } catch (e) { console.warn("avisos", e); }
-  try { S.tcgRes = await rpc("tcg_resumo"); } catch { S.tcgRes = null; }   // Cartas (arquivo 87): prêmios automáticos e avisos
+  try { S.tcgRes = cartasOn() ? await rpc("tcg_resumo") : null; } catch { S.tcgRes = null; }   // Cartas (arquivo 87): prêmios automáticos e avisos
   try {   // arquivos 114 e 125: propostas de troca aguardando ação sua (escolher Pokémon ou aprovar troca)
     const nowIso = new Date().toISOString();
     const [r1, r2] = await Promise.all([
@@ -14941,7 +15111,7 @@ const AV_PONTOS = [
   { em: [[30, 26]], ic: "🛒", nome: "Loja Pokémon", win: "pkloja" }, { em: [[38, 26]], ic: "👕", nome: "Loja & Visuais", win: "loja" },
   { em: [[13, 10]], ic: "🏡", nome: "Creche Pokémon", win: "creche" }, { em: [[57, 46]], ic: "➕", nome: "Centro Pokémon", win: "centro" },
   { em: [[48, 46]], ic: "🔨", nome: "Casa de Leilões", win: "leilao" }, { em: [[6, 27]], ic: "🤝", nome: "Feira (Mercado)", win: "mercado" },
-  { em: [[11, 27], [12, 27]], ic: "📰", nome: "Mural do Jornal", win: "jornal" }, { em: [[51, 57]], ic: "💛", nome: "Fonte (Caixa da Obra)", win: "caixa" },
+  { em: [[11, 27], [12, 27]], ic: "📰", nome: "Mural do Jornal", win: "jornal" }, ...(typeof pixOn === "function" && !pixOn() ? [] : [{ em: [[51, 57]], ic: "💛", nome: "Fonte (Caixa da Obra)", win: "caixa" }]),
   { em: [[15, 28]], ic: "🏆", nome: "Estátua dos Campeões", win: "ranking" },
   { em: [[52, 6]], ic: "⛏️", nome: "Gruta da Pedreira", vai: "pedreira" },
   { em: [[39, 4]], ic: "🥋", nome: "Vale do Treino", vai: "vale" },   // arquivo 112: a trilha no alto do penhasco
@@ -17292,7 +17462,7 @@ function raceDock() {
   const el = $("#race-dock"); if (!el) return;
   if (S.win || !S.me || S.cfg.visual?.corrida === false || S.huntDraw) { el.innerHTML = ""; return; }
   const rows = raceRows(); if (rows.length < 2) { el.innerHTML = ""; return; }
-  const me = S.session.user.id, iMe = rows.findIndex(r => r.c.user_id === me), lead = rows[0], N = 5;
+  const me = S.session.user.id, iMe = rows.findIndex(r => r.c.user_id === me), lead = rows[0], N = telaLimpaOn() ? 3 : 5;
   const atras = r => r.d - lead.d, pos = i => i < 3 ? ["🥇", "🥈", "🥉"][i] : `${i + 1}º`;
   const dif = (r, i) => i === 0 ? (r.c.arrived_rank ? "🏰 Castelo" : `faltam ${r.d}`) : r.c.arrived_rank ? "🏰" : atras(r) ? `−${atras(r)} casas` : "empatado";
   const linha = (r, i) => `<button class="rc-row ${r.c.user_id === me ? "me" : ""}" data-act="rc-ver" data-v="${r.c.user_id}" title="Ver ${esc(r.c.name)} no mapa (casa nº ${r.c.node})">
@@ -17307,6 +17477,7 @@ function raceDock() {
 }
 ACTIONS["rc-min"] = () => { S.raceMin = !raceMin(); try { localStorage.setItem("pg-corrida-min", S.raceMin ? "1" : "0"); } catch {} raceDock(); };
 ACTIONS["rc-ver"] = v => { const c = S.chars.find(x => x.user_id === v), n = c && S.nodeById[c.node]; if (!n) return; centerOn(n.x, n.y - 20, true); S.tip = { type: "char", id: v }; S.selectedNode = null; renderHUD(); };
+ACTIONS["rk-mapa"] = v => { S.win = null; render(); ACTIONS["rc-ver"](v); };   // ranking → mostra o jogador no mapa
 ACTIONS["rc-all"] = async () => { S.rk.period = "temporada"; S.rk.detail = null; ACTIONS.go("ranking"); await ACTIONS["rk-period"]("temporada"); };
 // =================================================================
 // CORREIO (pedido do dono em 23/10/2026): caixa com tudo o que o admin mandou de presente para o jogador.
@@ -17401,11 +17572,12 @@ function buyButtons(i, coinAct, extra = "") {
   const lvl = S.me.level < i.min_level;
   const coin = i.coins_ok === false ? "" : lvl ? `<button class="btn small" disabled>Nível ${i.min_level}</button>`
     : `<button class="btn small" data-act="${coinAct}" data-v="${i.id}" ${extra} ${S.me.coins < i.price ? "disabled" : ""}>${i.price ? `${i.price} moedas` : "Pegar grátis"}</button>`;
-  const pix = i.price_brl != null ? `<button class="btn small brl" data-act="pix-buy" data-v="${i.id}">${brl(i.price_brl)} via PIX</button>` : "";
+  const pix = i.price_brl != null && pixOn() ? `<button class="btn small brl" data-act="pix-buy" data-v="${i.id}">${brl(i.price_brl)} via PIX</button>` : "";
   return coin || pix ? `<div class="buy-row">${coin}${pix}</div>` : `<button class="btn small" disabled>Indisponível</button>`;
 }
 // vitrine de ofertas (Caixa da Obra)
 function offersShowcase() {
+  if (!pixOn()) return "";
   const items = pixItems(), offers = liveOffers();
   if (!items.length && !offers.length) return "";
   return `<h3 class="cx-h">Ofertas em PIX</h3><div class="px-show">
@@ -17416,6 +17588,7 @@ function offersShowcase() {
 }
 // ofertas em PIX de certos tipos, como botões (lojas)
 function pixOfferRow(kinds) {
+  if (!pixOn()) return "";
   const os = liveOffers().filter(o => kinds.includes(o.kind)); if (!os.length) return "";
   return `<div class="buy-row px-row">${os.map(o => `<button class="btn small brl" data-act="pix-offer" data-v="${o.id}" title="${o.ends_at ? esc(endsTxt(o)) : ""}">${esc(o.name)}: ${brl(o.price_brl)} via PIX</button>`).join("")}</div>`;
 }
@@ -18752,6 +18925,11 @@ function postCard(p, isNew) {
 // ---------- novidades prontas para o admin publicar (cada mudança do jogo ganha uma entrada aqui) ----------
 // Regra do projeto: toda mudança que os jogadores veem ganha uma entrada nova em NOVIDADES, com o texto pronto.
 const NOVIDADES = [
+  { id: "jogo-simples-2026-12-10", sql: "133", title: "🧹 Jogo mais simples", body: () => `Deixamos o Pokegames mais leve:
+• As Cartas Pokegames e a parte de PIX (Caixa da Obra e o selo "Ajude o jogo") saíram do jogo.
+• A tela do mapa ficou mais limpa: os avisos agora ficam no sino 🔔, e só o mais importante aparece no mapa.
+• O Ranking ficou numa tela só: pódio do dia, a corrida da temporada e os prêmios, fáceis de ver.
+• E na próxima temporada vem mapa novo: a bandeira do Brasil, com 50 casas a mais! 🇧🇷` },
   { id: "gen2-em-tudo-2026-12-09", sql: "132", title: "🌟 A 2ª geração chegou em todo o jogo!", body: () => `Os Pokémon da 2ª geração (do 152 ao 251) chegaram e aparecem em todo lugar:
 • Encontros depois de andar no tabuleiro, Aventura (cada um na área do seu tipo), treinadores e Liga.
 • Desafios do dia: a partir de amanhã os 4 modos também sorteiam os da 2ª. A Pokédex agora vai até o 251.
